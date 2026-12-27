@@ -54,9 +54,14 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: var(--bg-cream);
       color: var(--ink-sumi);
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .custom-scroll {
+      overscroll-behavior: contain;
     }
 
     .no-select {
@@ -152,8 +157,58 @@
       animation: badgePulse 1.6s ease-in-out infinite;
     }
 
+    @keyframes revealCalloutPop {
+      0% { opacity: 0; transform: translate(-50%, -10px) scale(0.88); }
+      14% { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+      24% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+    }
+    .animate-callout {
+      animation: revealCalloutPop 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--cx, 0px), var(--cy, 120px)) rotate(var(--cr, 360deg)) scale(0.6); }
+    }
+    .confetti-piece {
+      position: fixed;
+      width: 8px;
+      height: 12px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 70;
+      animation: confettiFall 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    }
+
+    /* ネイティブ dialog モーダル（図鑑・採点ルール） */
+    dialog.catalog-dialog {
+      border: none;
+      padding: 0;
+      background: transparent;
+      max-width: min(94vw, 640px);
+      max-height: 90dvh;
+      width: 100%;
+      margin: auto;
+      overflow: visible;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    dialog.catalog-dialog::backdrop {
+      background: rgba(27, 23, 20, 0.48);
+      backdrop-filter: blur(4px);
+    }
+    @starting-style {
+      dialog.catalog-dialog[open] {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .animate-pop, .animate-badge {
+      .animate-pop, .animate-badge, .animate-callout, .confetti-piece {
         animation: none !important;
       }
       * {
@@ -185,17 +240,25 @@
   <!-- ==================== タイトル画面 ==================== -->
   <div id="screen-title" class="fixed inset-0 z-40 bg-cream flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-stone-200/80 p-4 sm:p-6 my-auto max-h-[96dvh] overflow-y-auto custom-scroll animate-pop relative">
-      <!-- サウンド切替 -->
-      <button type="button" id="btn-mute-title" class="btn-mute absolute top-3.5 right-3.5 p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-sumi transition-colors" aria-label="サウンド切替" aria-pressed="false" title="効果音 ON/OFF">
-        <svg class="icon-sound-on w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-        </svg>
-        <svg class="icon-sound-off w-4 h-4 hidden text-warmGray" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
-        </svg>
-      </button>
+      <!-- 軽量モード＆サウンド切替 -->
+      <div class="absolute top-3.5 right-3.5 flex items-center gap-1.5">
+        <button type="button" id="btn-eco-title" class="btn-eco px-2 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-warmGray text-[10px] font-bold flex items-center gap-1 transition-colors" aria-label="軽量モード切替" aria-pressed="false" title="軽量・省電力モード ON/OFF">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span class="eco-label">軽量</span>
+        </button>
+        <button type="button" id="btn-mute-title" class="btn-mute p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-sumi transition-colors" aria-label="サウンド切替" aria-pressed="false" title="効果音 ON/OFF">
+          <svg class="icon-sound-on w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+          <svg class="icon-sound-off w-4 h-4 hidden text-warmGray" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+          </svg>
+        </button>
+      </div>
 
       <!-- ヘッダー -->
       <div class="text-center mb-4">
@@ -236,34 +299,39 @@
       <div id="title-genre-section" class="mb-3.5">
         <div class="flex items-center justify-between mb-1.5 px-0.5">
           <span class="text-xs font-bold text-warmGray">メニュー（ジャンル）</span>
-          <span class="text-[10px] font-bold text-indigoJp bg-indigoJp/10 px-2 py-0.5 rounded-full">全12種収録</span>
-        </div>
-        <div class="space-y-2" id="genre-list">
-          <button type="button" data-genre="all" aria-pressed="true" class="genre-btn w-full p-2.5 rounded-xl border-2 border-terracotta bg-terracotta/5 text-left transition-all flex items-center justify-between">
-            <div>
-              <div class="font-bold text-terracotta text-xs sm:text-sm">ぜんぶ（ミックス）</div>
-              <div class="text-[10px] text-warmGray mt-0.5">白ごはん・洋食・丼・中華・弁当の全12種</div>
-            </div>
-            <span class="text-[10px] font-extrabold text-terracotta bg-white px-2 py-0.5 rounded-lg border border-terracotta/25">おすすめ</span>
+          <button type="button" id="btn-open-catalog" class="inline-flex items-center gap-1 text-[10px] font-bold text-indigoJp bg-indigoJp/10 hover:bg-indigoJp/15 active:scale-95 px-2.5 py-0.5 rounded-full transition-all">
+            <span>📖</span>
+            <span id="catalog-progress-label">全25種図鑑・練習</span>
           </button>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-genre="rice" aria-pressed="false" class="genre-btn p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-              <div class="font-bold text-sumi text-xs sm:text-sm">白ごはんのみ</div>
-              <div class="text-[10px] text-warmGray mt-0.5">茶碗・丼・平皿・カフェ</div>
-            </button>
-            <button type="button" data-genre="western" aria-pressed="false" class="genre-btn p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-              <div class="font-bold text-sumi text-xs sm:text-sm">カレー＆洋食</div>
-              <div class="text-[10px] text-warmGray mt-0.5">カレー・オムライス・オムレツ</div>
-            </button>
-            <button type="button" data-genre="donburi" aria-pressed="false" class="genre-btn p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-              <div class="font-bold text-sumi text-xs sm:text-sm">丼もの</div>
-              <div class="text-[10px] text-warmGray mt-0.5">牛丼・カツ丼</div>
-            </button>
-            <button type="button" data-genre="asian" aria-pressed="false" class="genre-btn p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-              <div class="font-bold text-sumi text-xs sm:text-sm">中華＆弁当</div>
-              <div class="text-[10px] text-warmGray mt-0.5">チャーハン・幕の内弁当</div>
-            </button>
-          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2" id="genre-list">
+          <button type="button" data-genre="all" aria-pressed="true" class="genre-btn p-2 sm:p-2.5 rounded-xl border-2 border-terracotta bg-terracotta/5 text-left transition-all">
+            <div class="font-bold text-terracotta text-xs flex items-center justify-between gap-1">
+              <span>ぜんぶ</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-white text-terracotta border border-terracotta/25">25種</span>
+            </div>
+            <div class="text-[9.5px] text-warmGray mt-0.5 leading-tight">全メニューから出題</div>
+          </button>
+          <button type="button" data-genre="rice" aria-pressed="false" class="genre-btn p-2 sm:p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
+            <div class="font-bold text-sumi text-xs">白ごはん (5種)</div>
+            <div class="text-[9.5px] text-warmGray mt-0.5 leading-tight">茶碗・丼・平皿・カフェ</div>
+          </button>
+          <button type="button" data-genre="western" aria-pressed="false" class="genre-btn p-2 sm:p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
+            <div class="font-bold text-sumi text-xs">洋食・カレー (6種)</div>
+            <div class="text-[9.5px] text-warmGray mt-0.5 leading-tight">カレー・スープ・オム・ドリア・パエリア</div>
+          </button>
+          <button type="button" data-genre="donburi" aria-pressed="false" class="genre-btn p-2 sm:p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
+            <div class="font-bold text-sumi text-xs">丼・中華・韓国 (5種)</div>
+            <div class="text-[9.5px] text-warmGray mt-0.5 leading-tight">牛丼・カツ丼・炒飯・天津飯・ビビンバ</div>
+          </button>
+          <button type="button" data-genre="sushi" aria-pressed="false" class="genre-btn p-2 sm:p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
+            <div class="font-bold text-sumi text-xs">寿司・おにぎり (4種)</div>
+            <div class="text-[9.5px] text-warmGray mt-0.5 leading-tight">握り・巻き寿司・おにぎり・弁当</div>
+          </button>
+          <button type="button" data-genre="takikomi" aria-pressed="false" class="genre-btn p-2 sm:p-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
+            <div class="font-bold text-sumi text-xs">炊き込み・汁系 (5種)</div>
+            <div class="text-[9.5px] text-warmGray mt-0.5 leading-tight">鯛めし・栗ご飯・お茶漬け・おかゆ・雑炊</div>
+          </button>
         </div>
       </div>
 
@@ -301,7 +369,7 @@
               <span>🔥</span> 誤差 ±30g 以内で継続！
             </div>
             <div class="text-[11px] text-amber-800/85 mt-0.5 leading-snug">
-              全12種から無限出題。±30gを外した時点で終了。
+              全25種から無限出題。±30gを外した時点で終了。
             </div>
           </div>
           <div class="shrink-0 bg-white rounded-xl px-3 py-1.5 border border-amber-200 text-center">
@@ -349,9 +417,16 @@
         ゲームを始める（全5問）
       </button>
 
+      <!-- サブリンク：メニュー図鑑＆ルール確認 -->
+      <div class="mt-2.5 flex items-center justify-center gap-3 text-[11px] font-bold text-warmGray">
+        <button type="button" id="btn-open-catalog-2" class="hover:text-indigoJp underline decoration-stone-300 underline-offset-2 transition-colors">全25種メニュー図鑑・1品練習</button>
+        <span class="text-stone-300">|</span>
+        <button type="button" id="btn-open-rules" class="hover:text-indigoJp underline decoration-stone-300 underline-offset-2 transition-colors">採点ルール・密度一覧</button>
+      </div>
+
       <!-- 操作ヒント -->
-      <div class="hidden sm:block mt-3 text-center text-[10px] text-stone-400 font-medium">
-        PC操作：←/→(±5g)・Shift+←/→(±25g)・Enter(決定/次へ)・X(透視)・G(予想比較)
+      <div class="hidden sm:block mt-2 text-center text-[10px] text-stone-400 font-medium">
+        PC操作：←/→(±5g)・Shift+←/→(±25g)・Enter(決定/次へ)・X(透視)・G(予想比較)・ダブルクリック(視点リセット)
       </div>
     </div>
   </div>
@@ -367,11 +442,18 @@
           </svg>
         </button>
         <span id="hdr-question" class="px-2 py-0.5 rounded-lg bg-indigoJp text-white font-num font-bold text-[11px] sm:text-xs shrink-0">1 / 5</span>
+        <div id="hdr-progress-dots" class="hidden sm:flex items-center gap-1 shrink-0" aria-label="問題進行状況"></div>
         <span id="hdr-mode-chip" class="hidden px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">DAILY</span>
         <h2 id="hdr-dish-name" class="font-bold text-xs sm:text-base text-sumi truncate">カレーライス</h2>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-2">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-2">
+        <button type="button" id="btn-eco-play" class="btn-eco px-1.5 py-1 rounded-xl text-warmGray hover:bg-stone-100 hover:text-sumi text-[10px] font-bold flex items-center gap-0.5 transition-colors" aria-label="軽量モード切替" aria-pressed="false" title="軽量・省電力モード ON/OFF">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span class="eco-label hidden sm:inline">軽量</span>
+        </button>
         <button type="button" id="btn-mute-play" class="btn-mute p-1.5 rounded-xl text-warmGray hover:bg-stone-100 hover:text-sumi transition-colors" aria-label="サウンド切替" aria-pressed="false" title="効果音 ON/OFF">
           <svg class="icon-sound-on w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
@@ -440,9 +522,14 @@
           </button>
         </div>
 
+        <!-- 答え合わせ判定コールアウト（3Dビュー上部に一瞬ポップ表示） -->
+        <div id="reveal-callout" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-sumi/90 backdrop-blur text-white font-black text-xs sm:text-sm shadow-lg pointer-events-none whitespace-nowrap">
+          🎯 ピタリ！ +0g
+        </div>
+
         <!-- 下部操作ガイド -->
-        <div id="canvas-guide" class="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-sumi/60 backdrop-blur-sm text-white text-[10px] sm:text-[11px] font-medium pointer-events-none whitespace-nowrap">
-          ドラッグで回転 ／ ピンチ・ホイールでズーム
+        <div id="canvas-guide" class="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-sumi/60 backdrop-blur-sm text-white text-[10px] sm:text-[11px] font-medium pointer-events-none whitespace-nowrap transition-opacity duration-300">
+          ドラッグで回転 ／ ダブルタップで視点リセット
         </div>
       </div>
 
@@ -463,8 +550,16 @@
             </div>
           </div>
 
+          <!-- 1タップ目安プリセット（素早く目標付近へジャンプ） -->
+          <div id="quick-preset-row" class="grid grid-cols-4 gap-1.5 mt-2 mb-1.5">
+            <button type="button" data-preset="120" class="btn-preset py-1 px-1 rounded-lg border border-stone-200 bg-cream/70 hover:bg-cream active:scale-95 text-[10px] sm:text-[11px] font-num font-bold text-warmGray transition-all">120g</button>
+            <button type="button" data-preset="180" class="btn-preset py-1 px-1 rounded-lg border border-stone-200 bg-cream/70 hover:bg-cream active:scale-95 text-[10px] sm:text-[11px] font-num font-bold text-warmGray transition-all">180g</button>
+            <button type="button" data-preset="260" class="btn-preset py-1 px-1 rounded-lg border border-stone-200 bg-cream/70 hover:bg-cream active:scale-95 text-[10px] sm:text-[11px] font-num font-bold text-warmGray transition-all">260g</button>
+            <button type="button" data-preset="350" class="btn-preset py-1 px-1 rounded-lg border border-stone-200 bg-cream/70 hover:bg-cream active:scale-95 text-[10px] sm:text-[11px] font-num font-bold text-warmGray transition-all">350g</button>
+          </div>
+
           <!-- スライダー -->
-          <div class="my-2.5 sm:my-3">
+          <div class="my-2 sm:my-2.5">
             <input id="guess-slider" type="range" min="50" max="500" step="5" value="200" aria-label="予想グラム調整スライダー" class="gram-slider" />
             <div class="flex justify-between text-[10px] font-num font-semibold text-stone-400 mt-1.5 px-0.5">
               <span>50g</span>
@@ -475,8 +570,8 @@
             </div>
             <!-- 初級のみ盛り目安ガイド -->
             <div id="easy-portion-guide" class="hidden grid-cols-3 gap-1 mt-1.5 text-[9.5px] font-bold text-indigoJp/80 bg-indigoJp/5 rounded-lg py-1 px-2 text-center">
-              <span>150g＝並盛目安</span>
-              <span>250g＝大盛目安</span>
+              <span>150g＝茶碗並盛</span>
+              <span>250g＝丼並盛</span>
               <span>350g＝特盛目安</span>
             </div>
           </div>
@@ -531,11 +626,15 @@
             </div>
             <div class="relative h-3.5 rounded-full bg-stone-200 overflow-hidden">
               <!-- 正解バー -->
-              <div id="meter-actual-bar" class="absolute inset-y-0 left-0 bg-indigoJp/25 rounded-full"></div>
+              <div id="meter-actual-bar" class="absolute inset-y-0 left-0 bg-indigoJp/20 rounded-full"></div>
+              <!-- サバイバル許容±30gゾーン -->
+              <div id="meter-safe-zone" class="hidden absolute inset-y-0 bg-amber-400/35"></div>
+              <!-- 満点±5gゾーン -->
+              <div id="meter-perfect-zone" class="absolute inset-y-0 bg-emerald-500/45"></div>
               <!-- 正解マーカー -->
               <div id="meter-actual-pin" class="absolute top-0 bottom-0 w-1 bg-indigoJp -translate-x-1/2 rounded-full"></div>
               <!-- 予想マーカー -->
-              <div id="meter-guess-pin" class="absolute top-1/2 w-3 h-3 rounded-full bg-terracotta border-2 border-white shadow -translate-x-1/2 -translate-y-1/2"></div>
+              <div id="meter-guess-pin" class="absolute top-1/2 w-3.5 h-3.5 rounded-full bg-terracotta border-2 border-white shadow -translate-x-1/2 -translate-y-1/2"></div>
             </div>
           </div>
 
@@ -572,6 +671,9 @@
           <button id="btn-next" type="button" class="w-full py-3 rounded-xl bg-indigoJp hover:bg-indigoDark active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-md transition-all">
             次の問題へ →
           </button>
+          <button id="btn-practice-pick" type="button" class="hidden w-full mt-1.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-[0.98] text-sumi font-bold text-xs transition-all">
+            📖 図鑑から別の料理を練習する
+          </button>
         </div>
 
       </div>
@@ -601,9 +703,25 @@
         <!-- 絵文字サマリー -->
         <div id="res-emoji-strip" class="text-xl tracking-widest mb-2" aria-label="精度サマリー"></div>
 
-        <p id="res-tendency" class="text-[11px] sm:text-xs text-sumi bg-cream rounded-2xl p-2.5 border border-stone-200/70 mb-2.5 leading-relaxed text-left">
+        <p id="res-tendency" class="text-[11px] sm:text-xs text-sumi bg-cream rounded-2xl p-2.5 border border-stone-200/70 mb-2 leading-relaxed text-left">
           具材に惑わされず、中のご飯の体積を正確に見抜いています！
         </p>
+
+        <!-- サマリー統計ピル -->
+        <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+          <div class="bg-stone-50 rounded-xl py-1.5 px-2 border border-stone-200/70">
+            <div class="text-[9px] font-bold text-warmGray">平均誤差</div>
+            <div id="res-stat-avg" class="font-num font-black text-sm text-sumi">±12g</div>
+          </div>
+          <div class="bg-stone-50 rounded-xl py-1.5 px-2 border border-stone-200/70">
+            <div class="text-[9px] font-bold text-warmGray">最高精度</div>
+            <div id="res-stat-best" class="font-num font-black text-sm text-emerald-700">±2g</div>
+          </div>
+          <div class="bg-stone-50 rounded-xl py-1.5 px-2 border border-stone-200/70">
+            <div class="text-[9px] font-bold text-warmGray">ピタリ(±5g)</div>
+            <div id="res-stat-perfect" class="font-num font-black text-sm text-terracotta">1回</div>
+          </div>
+        </div>
       </div>
 
       <!-- 誤差チャート＆詳細テーブル -->
@@ -663,6 +781,84 @@
     </div>
   </div>
 
+  <!-- ==================== 25種メニュー図鑑・採点ルール モーダル ==================== -->
+  <dialog id="dialog-catalog" class="catalog-dialog" aria-labelledby="catalog-dialog-title">
+    <div class="bg-white rounded-3xl shadow-2xl border border-stone-200 flex flex-col max-h-[88dvh] overflow-hidden">
+      <!-- ヘッダー -->
+      <div class="shrink-0 px-4 sm:px-5 pt-4 pb-3 border-b border-stone-200 flex items-center justify-between gap-2 bg-cream/60">
+        <div>
+          <h2 id="catalog-dialog-title" class="font-black text-base sm:text-lg text-sumi">メニュー図鑑 ＆ 採点ルール</h2>
+          <p id="catalog-summary-sub" class="text-[11px] text-warmGray font-medium mt-0.5">全25種収録・気になる料理を1品から練習できます</p>
+        </div>
+        <button type="button" id="btn-close-catalog" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-sumi transition-colors shrink-0" aria-label="閉じる">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- タブ切替 -->
+      <div class="shrink-0 px-4 sm:px-5 pt-3 pb-2 bg-white">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-creamDeep" role="tablist">
+          <button type="button" data-ctab="dishes" role="tab" aria-selected="true" class="catalog-tab py-1.5 rounded-lg text-xs font-bold bg-white text-indigoJp shadow-sm transition-all">
+            🍽️ メニュー図鑑（25種）
+          </button>
+          <button type="button" data-ctab="rules" role="tab" aria-selected="false" class="catalog-tab py-1.5 rounded-lg text-xs font-bold text-warmGray hover:text-sumi transition-all">
+            📐 採点式・密度・操作
+          </button>
+        </div>
+      </div>
+
+      <!-- コンテンツ：図鑑 -->
+      <div id="catalog-panel-dishes" class="flex-1 overflow-y-auto custom-scroll px-4 sm:px-5 pb-5 space-y-4"></div>
+
+      <!-- コンテンツ：ルール＆採点式 -->
+      <div id="catalog-panel-rules" class="hidden flex-1 overflow-y-auto custom-scroll px-4 sm:px-5 pb-5 space-y-3 text-xs text-sumi">
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3.5">
+          <div class="font-black text-amber-950 mb-1">🎯 当てるのは「ご飯だけ」の重さ</div>
+          <p class="text-[11px] text-amber-900/90 leading-relaxed">
+            器・ルー・卵・あんかけ・だし汁・埋まった栗や太巻きの具材芯はすべて除外し、3Dメッシュの厳密な体積 × 料理ごとの見かけ密度で正解グラムを自動計算しています。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3.5">
+          <div class="font-black text-indigoJp mb-1.5">📊 スコア計算式（1問 最大1000 pt）</div>
+          <ul class="space-y-1 text-[11px] text-warmGray leading-relaxed">
+            <li>• <strong class="text-emerald-700">誤差 ±5g 以内</strong>：満点 <strong class="font-num text-sumi">1000 pt</strong>（±0g は「神ピタリ！」）</li>
+            <li>• <strong class="text-sumi">誤差 6g 以上</strong>：正解の重さに対する割合で減点<br/>
+              <code class="inline-block mt-0.5 px-2 py-0.5 rounded bg-white border border-stone-200 font-num text-[10px] text-indigoJp">1000 × exp(-2.8 × (|誤差| - 5) / max(85, 正解g))</code>
+            </li>
+            <li>• 同じ20gズレでも、100gの小盛りと400gの大盛りで公平になる設計です。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3.5">
+          <div class="font-black text-indigoJp mb-1.5">🍚 料理ごとのご飯密度（g/cm³）</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <div class="bg-white rounded-lg px-2.5 py-1.5 border border-stone-200/80 flex justify-between"><span>おかゆ（米換算）</span><strong class="font-num text-terracotta">0.42</strong></div>
+            <div class="bg-white rounded-lg px-2.5 py-1.5 border border-stone-200/80 flex justify-between"><span>卵雑炊（米換算）</span><strong class="font-num text-terracotta">0.52</strong></div>
+            <div class="bg-white rounded-lg px-2.5 py-1.5 border border-stone-200/80 flex justify-between"><span>チャーハン・パエリア</span><strong class="font-num text-sumi">0.80</strong></div>
+            <div class="bg-white rounded-lg px-2.5 py-1.5 border border-stone-200/80 flex justify-between"><span>白ごはん・丼・カレー等</span><strong class="font-num text-sumi">0.82</strong></div>
+            <div class="bg-white rounded-lg px-2.5 py-1.5 border border-stone-200/80 flex justify-between"><span>栗ご飯・ケチャップ系</span><strong class="font-num text-sumi">0.84–0.85</strong></div>
+            <div class="bg-white rounded-lg px-2.5 py-1.5 border border-stone-200/80 flex justify-between"><span>太巻き・握り寿司・おにぎり</span><strong class="font-num text-indigoJp">0.86–0.88</strong></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3.5">
+          <div class="font-black text-indigoJp mb-1.5">⌨️ 操作＆ショートカット</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] text-warmGray">
+            <div><strong class="text-sumi">ドラッグ</strong>：3D視点回転</div>
+            <div><strong class="text-sumi">ダブルタップ</strong>：視点リセット</div>
+            <div><strong class="text-sumi">← / →</strong>：±5g（Shiftで±25g）</div>
+            <div><strong class="text-sumi">Enter</strong>：決定 ／ 次の問題</div>
+            <div><strong class="text-sumi">X / G</strong>：透視 ／ 予想比較切替</div>
+            <div><strong class="text-sumi">1 / 2 / 3 / R</strong>：ななめ・真横・真上・戻す</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- トースト通知 -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full bg-[#2B2623] text-white text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-150 whitespace-nowrap">
     通知メッセージ
@@ -682,12 +878,43 @@
       const DENSITY_WHITE = 0.82;
       const DENSITY_KETCHUP = 0.85;
       const DENSITY_CHAHAN = 0.80;
+      const DENSITY_SUSHI = 0.88;
+      const DENSITY_MAKI = 0.86;
+      const DENSITY_OKAYU = 0.42;
+      const DENSITY_ZOSUI = 0.52;
       const TOTAL_QUESTIONS = 5;
       const SURVIVAL_LIMIT_G = 30;
       const STORAGE_KEY = 'gohan3d_stats_v2';
       const MUTE_KEY = 'gohan3d_muted';
+      const PREFS_KEY = 'gohan3d_prefs_v1';
 
       const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const IS_CONSTRAINED = (window.innerWidth < 768) || (typeof navigator !== 'undefined' && navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+
+      const perfState = {
+        eco: false,
+      };
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(PREFS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {};
+      }
+
+      function savePrefs(patch) {
+        try {
+          const cur = Object.assign(loadPrefs(), patch);
+          localStorage.setItem(PREFS_KEY, JSON.stringify(cur));
+        } catch (e) {}
+      }
+
+      function triggerHaptic(pattern = 8) {
+        if (!REDUCED_MOTION && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate(pattern); } catch (e) {}
+        }
+      }
 
       const UTENSIL_LABELS = {
         chopsticks: '比較：お箸 23cm',
@@ -697,14 +924,15 @@
 
       const DIFF_LABELS = { easy: '初級', normal: '中級', hard: '上級' };
       const GENRE_LABELS = {
-        all: 'ぜんぶ（全12種）',
+        all: 'ぜんぶ（全25種）',
         rice: '白ごはんのみ',
-        western: 'カレー＆洋食',
-        donburi: '丼もの',
-        asian: '中華＆弁当',
+        western: '洋食・カレー',
+        donburi: '丼・中華・韓国',
+        sushi: '寿司・おにぎり・弁当',
+        takikomi: '炊き込み・汁系',
       };
 
-      // 全12種メニューカタログ
+      // 全25種メニューカタログ
       const DISH_CATALOG = {
         white_standard: {
           id: 'white_standard',
@@ -840,7 +1068,7 @@
           id: 'chahan',
           name: 'チャーハン',
           shortName: 'チャーハン',
-          genre: 'asian',
+          genre: 'donburi',
           utensil: 'renge',
           density: DENSITY_CHAHAN,
           riceLabel: '炒飯（0.80 g/cm³・パラパラ）',
@@ -853,7 +1081,7 @@
           id: 'bento',
           name: '幕の内弁当',
           shortName: '幕の内弁当',
-          genre: 'asian',
+          genre: 'sushi',
           utensil: 'chopsticks',
           density: DENSITY_WHITE,
           riceLabel: '白米（0.82 g/cm³）',
@@ -861,6 +1089,175 @@
           isHiddenRice: true,
           steam: false,
           comment: '真上からは高さが分からない弁当箱のトラップ！透視モードで仕切り内の実際の深さを確認。'
+        },
+        tenshinhan: {
+          id: 'tenshinhan',
+          name: '天津飯',
+          shortName: '天津飯',
+          genre: 'donburi',
+          utensil: 'renge',
+          density: DENSITY_WHITE,
+          riceLabel: '白米（0.82 g/cm³）',
+          minG: 150, maxG: 360,
+          isHiddenRice: true,
+          steam: true,
+          comment: 'ふわとろかに玉と琥珀あんかけが白ごはんを完全カバー！透視で中のドームの大きさをチェック。'
+        },
+        bibimbap: {
+          id: 'bibimbap',
+          name: '石焼ビビンバ',
+          shortName: '石焼ビビンバ',
+          genre: 'donburi',
+          utensil: 'spoon',
+          density: DENSITY_WHITE,
+          riceLabel: '白米（0.82 g/cm³）',
+          minG: 150, maxG: 370,
+          isHiddenRice: true,
+          steam: true,
+          comment: '石焼鍋は壁厚約1cm・底厚1.35cmの極厚トラップ！外寸より中身はずっとコンパクトです。'
+        },
+        onigiri: {
+          id: 'onigiri',
+          name: 'おにぎり（2個セット）',
+          shortName: 'おにぎり×2',
+          genre: 'sushi',
+          utensil: 'chopsticks',
+          density: DENSITY_SUSHI,
+          riceLabel: '握り白米（0.88 g/cm³・2個合計）',
+          minG: 110, maxG: 260,
+          isHiddenRice: true,
+          steam: false,
+          comment: '黒い焼き海苔が厚みを隠し、ギュッと握るので密度も高め（0.88 g/cm³）。2個合計の重さです！'
+        },
+        sushi: {
+          id: 'sushi',
+          name: '握り寿司（6貫盛り）',
+          shortName: '握り寿司6貫',
+          genre: 'sushi',
+          utensil: 'chopsticks',
+          density: DENSITY_SUSHI,
+          riceLabel: '酢飯シャリ（0.88 g/cm³・6貫合計）',
+          minG: 100, maxG: 195,
+          isHiddenRice: true,
+          steam: false,
+          comment: '大きなネタに隠れたシャリ1貫×6貫の掛け算パズル！透視でネタの下のシャリサイズを確認。'
+        },
+        makizushi: {
+          id: 'makizushi',
+          name: '巻き寿司（太巻き6切れ）',
+          shortName: '巻き寿司6切れ',
+          genre: 'sushi',
+          utensil: 'chopsticks',
+          density: DENSITY_MAKI,
+          riceLabel: '酢飯（0.86 g/cm³・具材芯を除く6切れ合計）',
+          minG: 100, maxG: 240,
+          isHiddenRice: true,
+          steam: false,
+          comment: '外側の海苔と中央の具材芯（玉子・きゅうり・マグロ）を差し引いたリング状の酢飯だけの重さ！'
+        },
+        taimeshi: {
+          id: 'taimeshi',
+          name: '土鍋 鯛めし',
+          shortName: '鯛めし',
+          genre: 'takikomi',
+          utensil: 'chopsticks',
+          density: DENSITY_WHITE,
+          riceLabel: 'だし炊きご飯（0.82 g/cm³）',
+          minG: 150, maxG: 360,
+          isHiddenRice: true,
+          steam: true,
+          comment: '肉厚の土鍋とこんがり焼き鯛の切り身がご飯の深さを隠します。透視で底の厚みを確認！'
+        },
+        kurigohan: {
+          id: 'kurigohan',
+          name: '栗ご飯',
+          shortName: '栗ご飯',
+          genre: 'takikomi',
+          utensil: 'chopsticks',
+          density: 0.84,
+          riceLabel: 'ご飯のみ（0.84 g/cm³・埋まった栗の体積除外）',
+          minG: 100, maxG: 250,
+          isHiddenRice: true,
+          steam: true,
+          comment: 'ゴロゴロ入った栗（約18cm³分）が体積を占有！栗を除いた正味のご飯だけの重さでした。'
+        },
+        okayu: {
+          id: 'okayu',
+          name: '白がゆ（おかゆ）',
+          shortName: 'おかゆ',
+          genre: 'takikomi',
+          utensil: 'renge',
+          density: DENSITY_OKAYU,
+          riceLabel: 'おかゆ米換算（0.42 g/cm³・水分多め）',
+          minG: 80, maxG: 185,
+          isHiddenRice: true,
+          steam: true,
+          comment: 'おかゆは水分たっぷりで米密度は約半分（0.42 g/cm³）。見た目の量よりご飯換算は軽めです！'
+        },
+        ochazuke: {
+          id: 'ochazuke',
+          name: '鮭お茶漬け',
+          shortName: 'お茶漬け',
+          genre: 'takikomi',
+          utensil: 'chopsticks',
+          density: DENSITY_WHITE,
+          riceLabel: '白米のみ（0.82 g/cm³・だし汁を除く）',
+          minG: 90, maxG: 230,
+          isHiddenRice: true,
+          steam: true,
+          comment: 'たっぷり注がれたお茶の水面に惑わされがち！透視モードでだし汁の下に沈んだご飯の高さを確認。'
+        },
+        zosui: {
+          id: 'zosui',
+          name: '土鍋 卵雑炊',
+          shortName: '卵雑炊',
+          genre: 'takikomi',
+          utensil: 'renge',
+          density: DENSITY_ZOSUI,
+          riceLabel: '雑炊米換算（0.52 g/cm³・だし・卵を除く）',
+          minG: 100, maxG: 250,
+          isHiddenRice: true,
+          steam: true,
+          comment: 'ふわとろ溶き卵と土鍋の深さに加え、水分を含んで密度0.52 g/cm³の二重トリック！'
+        },
+        paella: {
+          id: 'paella',
+          name: '海鮮パエリア',
+          shortName: 'パエリア',
+          genre: 'western',
+          utensil: 'spoon',
+          density: DENSITY_CHAHAN,
+          riceLabel: 'サフランライス（0.80 g/cm³・海鮮を除く）',
+          minG: 140, maxG: 360,
+          isHiddenRice: true,
+          steam: true,
+          comment: '直径20cm超の浅い鉄パンに薄く広がるパエリアは、数ミリの厚みの差で重さが大きく変わります！'
+        },
+        soup_curry: {
+          id: 'soup_curry',
+          name: 'スープカレー（別皿ライス）',
+          shortName: 'スープカレー',
+          genre: 'western',
+          utensil: 'spoon',
+          density: DENSITY_WHITE,
+          riceLabel: 'ターメリックライス（0.82 g/cm³）',
+          minG: 130, maxG: 330,
+          isHiddenRice: false,
+          steam: true,
+          comment: '隣の大迫力スープボウルに錯覚されがち！左の別皿ターメリックライス単体の大きさを見抜こう。'
+        },
+        doria: {
+          id: 'doria',
+          name: 'こんがりチーズドリア',
+          shortName: 'ドリア',
+          genre: 'western',
+          utensil: 'spoon',
+          density: DENSITY_WHITE,
+          riceLabel: 'バターライス（0.82 g/cm³・ソース/チーズ除外）',
+          minG: 130, maxG: 340,
+          isHiddenRice: true,
+          steam: true,
+          comment: '焼きたてチーズとホワイトソースの厚い膜が下のライスを完全封印！透視で層の厚さを確認。'
         },
       };
 
@@ -914,7 +1311,11 @@
       function loadStats() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) return JSON.parse(raw);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (!parsed.dishBest) parsed.dishBest = {};
+            return parsed;
+          }
         } catch (e) {}
         return {
           normalBest: {},
@@ -922,6 +1323,7 @@
           dailyStreak: 0,
           lastDailyDate: null,
           survivalBest: {},
+          dishBest: {},
         };
       }
 
@@ -1132,8 +1534,19 @@
         if (dishId === 'omelette_rice') {
           return { rx: 6.2 * Math.pow(scale, 0.45), rz: 4.4 * Math.pow(scale, 0.45), h: 3.0 * Math.pow(scale, 0.65), power: 0.72, taper: 0 };
         }
+        if (dishId === 'tenshinhan') {
+          return { rx: 5.4 * Math.pow(scale, 0.42), rz: 5.0 * Math.pow(scale, 0.42), h: 3.9 * Math.pow(scale, 0.68), power: 0.72, taper: 0 };
+        }
+        if (dishId === 'soup_curry') {
+          return { rx: 5.2 * Math.pow(scale, 0.42), rz: 4.8 * Math.pow(scale, 0.42), h: 3.4 * Math.pow(scale, 0.68), power: 0.70, taper: 0 };
+        }
         // chahan
         return { rx: 5.6 * Math.pow(scale, 0.42), rz: 5.6 * Math.pow(scale, 0.42), h: 4.2 * Math.pow(scale, 0.68), power: 0.72, taper: 0 };
+      }
+
+      // おにぎり丸三角の断面積（r(t) = rTri * (1 - 0.17*cos(3t)) の厳密積分）
+      function calcOnigiriArea(rTri) {
+        return Math.PI * rTri * rTri * (1 + 0.5 * 0.17 * 0.17);
       }
 
       // ==================== 3Dジオメトリ生成ヘルパー ====================
@@ -1287,16 +1700,294 @@
       }
 
       /**
-       * 任意のグラム数に対するライスジオメトリと位置を生成（予想ゴースト共通）
+       * 丸三角おにぎり本体ジオメトリ（底辺が下、頂点が上+Y、厚み thick が Z 軸、厳密体積＝calcOnigiriArea(rTri)*thick）
+       */
+      function createOnigiriRiceGeometry(rTri, thick) {
+        const shape = new THREE.Shape();
+        const segs = 48;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        const pts = [];
+        for (let i = 0; i < segs; i++) {
+          const t = (i / segs) * Math.PI * 2;
+          // +0.17*cos(3*(t - PI/2)) で t=+PI/2(+Y) が最大半径(三角形の頂点)、t=-PI/2(-Y) が平らな底辺になる
+          const r = rTri * (1 + 0.17 * Math.cos(3 * (t - Math.PI / 2)));
+          const x = Math.cos(t) * r;
+          const y = Math.sin(t) * r;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          pts.push([x, y]);
+        }
+        pts.forEach(([x, y], idx) => {
+          const yy = y - minY;
+          if (idx === 0) shape.moveTo(x, yy);
+          else shape.lineTo(x, yy);
+        });
+        shape.closePath();
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: thick,
+          bevelEnabled: false,
+          curveSegments: 1,
+        });
+        geo.translate(0, 0, -thick / 2);
+        // 平面UVと穏やかな接地AO
+        const pos = geo.attributes.position;
+        const uv = geo.attributes.uv;
+        const colors = new Float32Array(pos.count * 3);
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+          uv.setXY(i, (vx + vz * 0.5) * 0.14 + 0.5, vy * 0.14 + 0.5);
+          const ao = vy < 0.45 ? 0.86 + 0.14 * (vy / 0.45) : 1.0;
+          colors[i * 3] = ao; colors[i * 3 + 1] = ao * 0.995; colors[i * 3 + 2] = ao * 0.985;
+        }
+        uv.needsUpdate = true;
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+        return { geo, height: maxY - minY, minY };
+      }
+
+      /**
+       * 巻き寿司の酢飯ドーナツ環ジオメトリ（中空円筒、厳密体積＝π(rOut²-rCore²)*h）
+       */
+      function createMakizushiRingGeometry(rOut, rCore, h) {
+        const shape = new THREE.Shape();
+        shape.absarc(0, 0, rOut, 0, Math.PI * 2, false);
+        const hole = new THREE.Path();
+        hole.absarc(0, 0, rCore, 0, Math.PI * 2, true);
+        shape.holes.push(hole);
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 32 });
+        geo.rotateX(-Math.PI / 2);
+        const pos = geo.attributes.position;
+        const uv = geo.attributes.uv;
+        const colors = new Float32Array(pos.count * 3);
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+          uv.setXY(i, vx * 0.16 + 0.5, vz * 0.16 + 0.5);
+          const r = Math.hypot(vx, vz);
+          const ao = Math.abs(r - rCore) < 0.18 || Math.abs(r - rOut) < 0.18 ? 0.90 : 1.0;
+          colors[i * 3] = ao; colors[i * 3 + 1] = ao * 0.995; colors[i * 3 + 2] = ao * 0.985;
+        }
+        uv.needsUpdate = true;
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      /**
+       * パエリア薄層円盤ライス（厳密体積＝π*r²*h）
+       */
+      function createPaellaRiceGeometry(r, h, noiseAmp = 0.04) {
+        const geo = new THREE.CylinderGeometry(r, r, h, 48, 1);
+        geo.translate(0, h / 2, 0);
+        const pos = geo.attributes.position;
+        const uv = geo.attributes.uv;
+        const colors = new Float32Array(pos.count * 3);
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+          const rr = Math.hypot(vx, vz);
+          if (vy > h * 0.5) {
+            uv.setXY(i, vx * 0.11 + 0.5, vz * 0.11 + 0.5);
+            if (noiseAmp > 0 && rr < r * 0.94) {
+              pos.setY(i, vy + (Math.sin(vx * 1.4 + vz * 1.1) * 0.6 + Math.cos(vx * 2.5 - vz * 2.1) * 0.4) * noiseAmp);
+            }
+          }
+          const u = Math.min(1, rr / Math.max(0.1, r));
+          const ao = u > 0.80 ? 1.0 - 0.18 * ((u - 0.80) / 0.20) : 1.0;
+          colors[i * 3] = ao; colors[i * 3 + 1] = ao * 0.99; colors[i * 3 + 2] = ao * 0.97;
+        }
+        uv.needsUpdate = true;
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      /**
+       * ドリア用オーバル柱ライス（厳密体積＝π*rx*rz*h）
+       */
+      function createDoriaRiceGeometry(rx, rz, h) {
+        const shape = new THREE.Shape();
+        shape.absellipse(0, 0, rx, rz, 0, Math.PI * 2, false, 0);
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 48 });
+        geo.rotateX(-Math.PI / 2);
+        const pos = geo.attributes.position;
+        const uv = geo.attributes.uv;
+        const colors = new Float32Array(pos.count * 3);
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i), vz = pos.getZ(i);
+          uv.setXY(i, vx * 0.14 + 0.5, vz * 0.14 + 0.5);
+          const u = Math.min(1, Math.hypot(vx / rx, vz / rz));
+          const ao = u > 0.78 ? 1.0 - 0.16 * ((u - 0.78) / 0.22) : 1.0;
+          colors[i * 3] = ao; colors[i * 3 + 1] = ao * 0.995; colors[i * 3 + 2] = ao * 0.985;
+        }
+        uv.needsUpdate = true;
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      /**
+       * 密閉オーバル耐熱グラタン皿ジオメトリ（底→外壁(縦リブ装飾)→丸縁→垂直内壁→内底を一筆書き閉曲面で生成、法線反転・透過ゼロ）
+       */
+      function createOvalGratinDishGeometry(outerRx, outerRz, innerRx, innerRz, dishH, baseY, radSegs = 72) {
+        const rings = [
+          { rx: 0,                  rz: 0,                  y: 0.02,         flute: 0, shade: 0.82 },
+          { rx: outerRx - 0.68,     rz: outerRz - 0.68,     y: 0.02,         flute: 0, shade: 0.86 },
+          { rx: outerRx - 0.26,     rz: outerRz - 0.26,     y: 0.16,         flute: 0, shade: 0.92 },
+          { rx: outerRx - 0.05,     rz: outerRz - 0.05,     y: 0.45,         flute: 0.03, shade: 0.96 },
+          { rx: outerRx,            rz: outerRz,            y: 0.85,         flute: 0.08, shade: 0.99 },
+          { rx: outerRx,            rz: outerRz,            y: dishH - 0.34, flute: 0.08, shade: 1.00 },
+          { rx: outerRx - 0.07,     rz: outerRz - 0.07,     y: dishH - 0.07, flute: 0.02, shade: 1.00 },
+          { rx: (outerRx + innerRx) * 0.56, rz: (outerRz + innerRz) * 0.56, y: dishH + 0.05, flute: 0, shade: 1.00 },
+          { rx: (outerRx + innerRx) * 0.44, rz: (outerRz + innerRz) * 0.44, y: dishH + 0.05, flute: 0, shade: 0.99 },
+          { rx: innerRx + 0.08,     rz: innerRz + 0.08,     y: dishH - 0.08, flute: 0, shade: 0.96 },
+          { rx: innerRx,            rz: innerRz,            y: dishH - 0.32, flute: 0, shade: 0.94 },
+          { rx: innerRx,            rz: innerRz,            y: baseY + 0.10, flute: 0, shade: 0.85 },
+          { rx: innerRx - 0.06,     rz: innerRz - 0.06,     y: baseY,        flute: 0, shade: 0.83 },
+          { rx: 0,                  rz: 0,                  y: baseY,        flute: 0, shade: 0.86 },
+        ];
+
+        const positions = [];
+        const uvs = [];
+        const colors = [];
+        const indices = [];
+        const cols = radSegs + 1;
+
+        for (let j = 0; j < rings.length; j++) {
+          const rg = rings[j];
+          const v = j / (rings.length - 1);
+          for (let i = 0; i <= radSegs; i++) {
+            const u = i / radSegs;
+            const th = u * Math.PI * 2;
+            const rib = rg.flute > 0 ? Math.cos(th * 36) * rg.flute : 0;
+            const rx = rg.rx > 0 ? rg.rx + rib : 0;
+            const rz = rg.rz > 0 ? rg.rz + rib : 0;
+            const x = Math.cos(th) * rx;
+            const z = -Math.sin(th) * rz;
+            positions.push(x, rg.y, z);
+            uvs.push(u, v);
+            const s = rg.shade;
+            colors.push(s, s * 0.985, s * 0.96);
+          }
+        }
+
+        for (let j = 0; j < rings.length - 1; j++) {
+          const isBottomCap = j === 0;
+          const isInnerFloorCap = j === rings.length - 2;
+          for (let i = 0; i < radSegs; i++) {
+            const a = j * cols + i;
+            const b = j * cols + (i + 1);
+            const c = (j + 1) * cols + i;
+            const d = (j + 1) * cols + (i + 1);
+            if (isBottomCap) {
+              // a==b (底中心) なので非退化三角形のみ出力
+              indices.push(a, d, c);
+            } else if (isInnerFloorCap) {
+              // c==d (内底中心) なので非退化三角形のみ出力
+              indices.push(a, b, c);
+            } else {
+              indices.push(a, b, d, a, d, c);
+            }
+          }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      /**
+       * 中華深皿の内側曲面に完全密着する液体あんかけ水面メッシュ（メニスカス＋水深色グラデーション＋中央抜きでX線視認性確保）
+       */
+      function createTenshinhanAnkakeGeometry(plateRx, plateRz, plateDepth, surfaceY, eggRx, eggRz) {
+        const yFloor = 0.465;
+        const ySlopeMid = plateDepth * 0.56 + 0.465;
+        const tWall = Math.max(0.05, Math.min(0.98, (surfaceY - yFloor) / (ySlopeMid - yFloor)));
+        // 皿の内壁勾配と厳密交差する半径＋0.4mmめり込みで隙間ゼロ
+        const wallRNorm = 0.75 + tWall * (0.90 - 0.75) + 0.004;
+        const outerRx = plateRx * wallRNorm;
+        const outerRz = plateRz * wallRNorm;
+        // かに玉の裾の内側に潜り込ませて隙間ゼロ＆透視時は白米ドームを遮らない環状水面
+        const innerRx = Math.min(outerRx * 0.74, eggRx * 0.80);
+        const innerRz = Math.min(outerRz * 0.74, eggRz * 0.80);
+
+        const radSegs = 64;
+        const ringSegs = 22;
+        const positions = [];
+        const uvs = [];
+        const colors = [];
+        const indices = [];
+
+        for (let r = 0; r <= ringSegs; r++) {
+          const u = r / ringSegs; // 0 = かに玉の根元側, 1 = 皿の内壁際
+          for (let i = 0; i <= radSegs; i++) {
+            const vAng = i / radSegs;
+            const th = vAng * Math.PI * 2;
+            const curRx = innerRx + (outerRx - innerRx) * u;
+            const curRz = innerRz + (outerRz - innerRz) * u;
+            const x = Math.cos(th) * curRx;
+            const z = -Math.sin(th) * curRz;
+
+            // 液体らしい緩やかな揺らぎ＋かに玉際のとろみ張り付き＋皿壁の毛細管メニスカス
+            const ripple = (Math.sin(x * 0.65 + z * 0.55) * 0.018 + Math.cos(x * 1.15 - z * 0.95) * 0.012) * Math.sin(u * Math.PI);
+            const eggCling = 0.24 * Math.pow(Math.max(0, 1 - u * 4.5), 2);
+            const wallMeniscus = 0.085 * Math.pow(Math.max(0, (u - 0.86) / 0.14), 2);
+            const y = surfaceY + ripple + eggCling + wallMeniscus;
+
+            // 局所的な水深（ランベルト・ベール則風に浅い皿際ほど明るい琥珀色へ）
+            const rNorm = Math.hypot(x / plateRx, z / plateRz);
+            const plateY = rNorm <= 0.75 ? yFloor : yFloor + ((rNorm - 0.75) / 0.15) * (ySlopeMid - yFloor);
+            const depthRatio = Math.max(0, Math.min(1, (surfaceY - plateY) / Math.max(0.25, surfaceY - yFloor)));
+            // 深い中心: 濃厚な醤油琥珀(#7E3A10) → 浅い皿際: 透き通る黄金あん(#E4A64A)
+            const cr = 0.89 - 0.39 * Math.pow(depthRatio, 0.75);
+            const cg = 0.64 - 0.41 * Math.pow(depthRatio, 0.75);
+            const cb = 0.28 - 0.22 * Math.pow(depthRatio, 0.75);
+
+            positions.push(x, y, z);
+            uvs.push(vAng, u);
+            colors.push(cr, cg, cb);
+          }
+        }
+
+        const cols = radSegs + 1;
+        for (let r = 0; r < ringSegs; r++) {
+          for (let i = 0; i < radSegs; i++) {
+            const a = r * cols + i;
+            const b = r * cols + (i + 1);
+            const c = (r + 1) * cols + i;
+            const d = (r + 1) * cols + (i + 1);
+            // 上向き(+Y)法線: th増加は上から見て反時計回り、r増加は外向きなので (a, d, b) と (a, c, d) が +Y
+            indices.push(a, d, b, a, c, d);
+          }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      /**
+       * 任意のグラム数に対するライスジオメトリと位置を生成（予想ゴースト共通・複数個対応）
        */
       function buildRiceGeometryForWeight(q, grams, isGhost = false) {
         const { dish, params } = q;
         const noise = isGhost ? 0 : 0.05;
 
-        if (dish.id === 'white_standard' || dish.id === 'white_small' || dish.id === 'white_donburi' ||
-            dish.id === 'white_cafe' || dish.id === 'gyudon' || dish.id === 'katsudon') {
-          const isDon = dish.id === 'gyudon' || dish.id === 'katsudon';
-          const p = solveBinarySearch(val => calcBowlRiceVolume(params.bowl, val, isDon) * dish.density, grams, 0.08, 1.95);
+        const bowlDishes = [
+          'white_standard', 'white_small', 'white_donburi', 'white_cafe',
+          'gyudon', 'katsudon', 'taimeshi', 'kurigohan', 'okayu', 'ochazuke', 'zosui', 'bibimbap'
+        ];
+        if (bowlDishes.includes(dish.id)) {
+          const isDon = !['white_standard', 'white_small', 'white_donburi', 'white_cafe', 'kurigohan'].includes(dish.id);
+          const subVol = params.displacedVol || 0;
+          const p = solveBinarySearch(val => Math.max(1, calcBowlRiceVolume(params.bowl, val, isDon) - subVol) * dish.density, grams, 0.08, 1.95);
           const built = createBowlRiceGeometry(params.bowl, p, isDon, noise);
           return {
             geo: built.geo,
@@ -1319,7 +2010,62 @@
           };
         }
 
-        // プレート系（white_plate, curry, omurice, omelette_rice, chahan）
+        if (dish.id === 'paella') {
+          const h = Math.max(0.22, grams / dish.density / (Math.PI * params.riceR * params.riceR));
+          const geo = createPaellaRiceGeometry(params.riceR, h, isGhost ? 0 : 0.04);
+          return {
+            geo,
+            pos: new THREE.Vector3(0, params.baseY, 0),
+            peakY: params.baseY + h,
+            baseY: params.baseY,
+            width: params.riceR * 2,
+          };
+        }
+
+        if (dish.id === 'doria') {
+          const h = Math.max(0.35, grams / dish.density / (Math.PI * params.riceRx * params.riceRz));
+          const geo = createDoriaRiceGeometry(params.riceRx, params.riceRz, h);
+          return {
+            geo,
+            pos: new THREE.Vector3(0, params.baseY, 0),
+            peakY: params.baseY + h,
+            baseY: params.baseY,
+            width: params.riceRx * 2,
+          };
+        }
+
+        if (dish.id === 'onigiri') {
+          const s = solveBinarySearch(v => 2 * calcOnigiriArea(3.45 * v) * (3.0 * v) * dish.density, grams, 0.35, 2.2);
+          const rTri = 3.45 * s, thick = 3.0 * s;
+          const parts = params.slots.map(sl => {
+            const built = createOnigiriRiceGeometry(rTri, thick);
+            return { geo: built.geo, pos: new THREE.Vector3(sl.x, params.baseY, sl.z), rotY: sl.rotY };
+          });
+          return { parts };
+        }
+
+        if (dish.id === 'sushi') {
+          const s = solveBinarySearch(v => 6 * calcEllipticDomeVolume(2.45 * v, 1.32 * v, 1.85 * v, 0.52, 0) * dish.density, grams, 0.35, 2.0);
+          const rx = 2.45 * s, rz = 1.32 * s, h = 1.85 * s;
+          const parts = params.slots.map(sl => ({
+            geo: createEllipticDomeGeometry(rx, rz, h, 0.52, noise, 0),
+            pos: new THREE.Vector3(sl.x, params.baseY, sl.z),
+            rotY: sl.rotY,
+          }));
+          return { parts };
+        }
+
+        if (dish.id === 'makizushi') {
+          const rOut = Math.sqrt(Math.max(0.25, (grams / dish.density) / (6 * Math.PI * params.sliceH)) + params.rCore * params.rCore);
+          const parts = params.slots.map(sl => ({
+            geo: createMakizushiRingGeometry(rOut, params.rCore, params.sliceH),
+            pos: new THREE.Vector3(sl.x, params.baseY, sl.z),
+            rotY: 0,
+          }));
+          return { parts };
+        }
+
+        // プレートドーム系（white_plate, curry, omurice, omelette_rice, chahan, tenshinhan, soup_curry）
         const scale = solveBinarySearch(s => {
           const d = getPlateRiceDims(dish.id, s);
           return calcEllipticDomeVolume(d.rx, d.rz, d.h, d.power, d.taper) * dish.density;
@@ -1328,7 +2074,7 @@
         const geo = createEllipticDomeGeometry(dims.rx, dims.rz, dims.h, dims.power, noise, dims.taper);
         return {
           geo,
-          pos: new THREE.Vector3(params.riceOffsetX || 0, params.baseY, 0),
+          pos: new THREE.Vector3(params.riceOffsetX || 0, params.baseY, params.riceOffsetZ || 0),
           peakY: params.baseY + dims.h,
           baseY: params.baseY,
           width: dims.rx * 2,
@@ -1395,8 +2141,114 @@
         return s;
       }
 
-      // ==================== プロシージャルテクスチャ ====================
-      const TEX = {};
+      // ==================== プロシージャルテクスチャ（オンデマンド遅延生成キャッシュ） ====================
+      const TEX_CACHE = Object.create(null);
+      const TEX_FACTORIES = {
+        whiteRice: () => createGrainTexture('#BFB6A6', () => {
+          const l = 246 + Math.floor(Math.random() * 10);
+          return `rgb(${l},${l - 1},${l - 5})`;
+        }, [], 'rgba(104,95,82,0.50)', 2.0),
+        ketchupRice: () => createGrainTexture('#C45529', () => {
+          const r = 216 + Math.floor(Math.random() * 30);
+          const g = 88 + Math.floor(Math.random() * 34);
+          const b = 42 + Math.floor(Math.random() * 24);
+          return `rgb(${r},${g},${b})`;
+        }, [
+          { color: '#5A8D47', count: 16, minR: 3.5, maxR: 5.0 },
+          { color: '#E8C9A8', count: 14, minR: 3.5, maxR: 5.2 },
+        ], 'rgba(120,44,18,0.45)', 2.0),
+        butterRice: () => createGrainTexture('#DBC994', () => {
+          const r = 240 + Math.floor(Math.random() * 14);
+          const g = 224 + Math.floor(Math.random() * 20);
+          const b = 160 + Math.floor(Math.random() * 32);
+          return `rgb(${r},${g},${b})`;
+        }, [
+          { color: '#EFC235', count: 18, minR: 3.2, maxR: 4.6 },
+          { color: '#3F7D3E', count: 18, minR: 2.0, maxR: 3.2 },
+        ], 'rgba(130,112,68,0.42)', 2.0),
+        chahanRice: () => createGrainTexture('#C9A255', () => {
+          const r = 224 + Math.floor(Math.random() * 26);
+          const g = 190 + Math.floor(Math.random() * 32);
+          const b = 108 + Math.floor(Math.random() * 34);
+          return `rgb(${r},${g},${b})`;
+        }, [
+          { color: '#3E8442', count: 26, minR: 2.4, maxR: 4.0 },
+          { color: '#9E4B38', count: 18, minR: 3.0, maxR: 4.8 },
+          { color: '#F6DC6E', count: 24, minR: 3.2, maxR: 5.0 },
+        ], 'rgba(116,84,36,0.45)', 2.0),
+        saffronRice: () => createGrainTexture('#D4A62C', () => {
+          const r = 236 + Math.floor(Math.random() * 19);
+          const g = 188 + Math.floor(Math.random() * 30);
+          const b = 46 + Math.floor(Math.random() * 32);
+          return `rgb(${r},${g},${b})`;
+        }, [
+          { color: '#C83B26', count: 14, minR: 2.8, maxR: 4.4 },
+          { color: '#458B41', count: 14, minR: 2.4, maxR: 3.6 },
+        ], 'rgba(136,96,20,0.44)', 2.0),
+        dashiRice: () => createGrainTexture('#CEBE9E', () => {
+          const r = 236 + Math.floor(Math.random() * 16);
+          const g = 224 + Math.floor(Math.random() * 18);
+          const b = 194 + Math.floor(Math.random() * 22);
+          return `rgb(${r},${g},${b})`;
+        }, [
+          { color: '#3F7D3E', count: 10, minR: 2.0, maxR: 3.2 },
+        ], 'rgba(120,104,78,0.42)', 2.0),
+        okayuRice: () => createGrainTexture('#E8E4DA', () => {
+          const l = 242 + Math.floor(Math.random() * 13);
+          return `rgb(${l},${l - 1},${l - 4})`;
+        }, [], 'rgba(170,166,156,0.28)', 1.8),
+        standardBowl: () => createStandardBowlTexture(),
+        smallBowl: () => createSpeckledCeramicTexture('#946242', 'rgba(55,32,18,0.32)', '#3D2315'),
+        donburiBlack: () => createSpeckledCeramicTexture('#241E1C', 'rgba(165,122,76,0.18)', '#945930'),
+        cafeBowl: () => createSpeckledCeramicTexture('#3B4F39', 'rgba(235,230,218,0.18)', '#9A7854'),
+        gyudonOuter: () => createGyudonOuterTexture(),
+        katsudonOuter: () => createKatsudonOuterTexture(),
+        chahanPlate: () => createChahanPlateTexture(),
+        egg: () => createEggTexture(false),
+        eggSwirl: () => createEggTexture(true),
+        curry: () => createCurryTexture(),
+        panko: () => createPankoTexture(),
+        beef: () => createBeefTexture(),
+        cheeseCrust: () => createCheeseCrustTexture(),
+        nori: () => createNoriTexture(),
+        donabe: () => createSpeckledCeramicTexture('#3A312C', 'rgba(180,145,110,0.16)', '#7C5438'),
+        stonePot: () => createSpeckledCeramicTexture('#252423', 'rgba(135,135,135,0.22)', '#181716'),
+        okayuBowl: () => createSpeckledCeramicTexture('#5B6C68', 'rgba(235,232,222,0.18)', '#2C3A38'),
+        sushiSalmon: () => createSushiSalmonTexture(),
+        ankakeAlpha: () => createAnkakeAlphaTexture(),
+      };
+      const TEX = new Proxy(TEX_CACHE, {
+        get(target, prop) {
+          if (typeof prop === 'string' && !(prop in target) && TEX_FACTORIES[prop]) {
+            target[prop] = TEX_FACTORIES[prop]();
+          }
+          return target[prop];
+        }
+      });
+
+      // バンプマップ用の粒スタンプ（1回だけ生成して使い回すことでグラデーション再生成コストを削減）
+      let _grainBumpStamp = null;
+      function getGrainBumpStamp() {
+        if (_grainBumpStamp) return _grainBumpStamp;
+        const sw = 32, sh = 18;
+        const c = document.createElement('canvas');
+        c.width = sw; c.height = sh;
+        const ctx = c.getContext('2d');
+        ctx.save();
+        ctx.translate(sw / 2, sh / 2);
+        ctx.scale(1, sh / sw);
+        const g = ctx.createRadialGradient(-3, -3, 0.5, 0, 0, sw / 2 - 1);
+        g.addColorStop(0, '#FFFFFF');
+        g.addColorStop(0.65, '#C4C4C4');
+        g.addColorStop(1, 'rgba(18,18,18,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, sw / 2 - 1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        _grainBumpStamp = c;
+        return c;
+      }
 
       function createStudioEnvMap(renderer) {
         try {
@@ -1443,7 +2295,8 @@
       }
 
       function createGrainTexture(baseHex, grainColorFn, flecks = [], shadowRgba = 'rgba(116,106,92,0.46)', repeatScale = 2.0) {
-        const size = 512;
+        const size = (IS_CONSTRAINED || perfState.eco) ? 256 : 384;
+        const k = size / 512;
         const dCanvas = document.createElement('canvas');
         dCanvas.width = size; dCanvas.height = size;
         const dCtx = dCanvas.getContext('2d');
@@ -1464,70 +2317,63 @@
         rCtx.fillStyle = '#DADADA';
         rCtx.fillRect(0, 0, size, size);
 
-        const count = 1950;
+        const bumpStamp = getGrainBumpStamp();
+        const count = (IS_CONSTRAINED || perfState.eco) ? 760 : 1220;
+        const edgePad = 14 * k;
+
+        const drawOne = (px, py, angle, rx, ry, col) => {
+          dCtx.save();
+          dCtx.translate(px + 1.4 * k, py + 1.4 * k);
+          dCtx.rotate(angle);
+          dCtx.fillStyle = shadowRgba;
+          dCtx.beginPath();
+          dCtx.ellipse(0, 0, rx * 1.06, ry * 1.06, 0, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.restore();
+
+          dCtx.save();
+          dCtx.translate(px, py);
+          dCtx.rotate(angle);
+          dCtx.fillStyle = col;
+          dCtx.beginPath();
+          dCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.fillStyle = 'rgba(255,255,255,0.58)';
+          dCtx.beginPath();
+          dCtx.ellipse(-rx * 0.24, -ry * 0.24, rx * 0.36, ry * 0.28, 0, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.restore();
+
+          bCtx.save();
+          bCtx.translate(px, py);
+          bCtx.rotate(angle);
+          bCtx.drawImage(bumpStamp, -rx, -ry, rx * 2, ry * 2);
+          bCtx.restore();
+
+          rCtx.save();
+          rCtx.translate(px, py);
+          rCtx.rotate(angle);
+          rCtx.fillStyle = '#3A3A3A';
+          rCtx.beginPath();
+          rCtx.ellipse(0, 0, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
+          rCtx.fill();
+          rCtx.restore();
+        };
+
         for (let i = 0; i < count; i++) {
           const x = Math.random() * size;
           const y = Math.random() * size;
           const angle = Math.random() * Math.PI * 2;
-          const rx = 5.6 + Math.random() * 2.8;
-          const ry = 2.6 + Math.random() * 1.15;
+          const rx = (5.8 + Math.random() * 2.8) * k;
+          const ry = (2.7 + Math.random() * 1.15) * k;
           const col = grainColorFn();
 
-          const offsets = [[0, 0], [size, 0], [-size, 0], [0, size], [0, -size]];
-          for (const [ox, oy] of offsets) {
-            const px = x + ox, py = y + oy;
-            if (px < -16 || px > size + 16 || py < -16 || py > size + 16) continue;
-
-            // 粒ごとのくっきりした落ち影（粒立ちと立体感を強調）
-            dCtx.save();
-            dCtx.translate(px + 1.5, py + 1.5);
-            dCtx.rotate(angle);
-            dCtx.fillStyle = shadowRgba;
-            dCtx.beginPath();
-            dCtx.ellipse(0, 0, rx * 1.06, ry * 1.06, 0, 0, Math.PI * 2);
-            dCtx.fill();
-            dCtx.restore();
-
-            // 粒本体（わずかに立体グラデーション）
-            dCtx.save();
-            dCtx.translate(px, py);
-            dCtx.rotate(angle);
-            dCtx.fillStyle = col;
-            dCtx.beginPath();
-            dCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-            dCtx.fill();
-            dCtx.strokeStyle = 'rgba(130,120,104,0.22)';
-            dCtx.lineWidth = 0.7;
-            dCtx.stroke();
-            // 炊きたて米粒のツヤハイライト
-            dCtx.fillStyle = 'rgba(255,255,255,0.62)';
-            dCtx.beginPath();
-            dCtx.ellipse(-rx * 0.24, -ry * 0.24, rx * 0.38, ry * 0.30, 0, 0, Math.PI * 2);
-            dCtx.fill();
-            dCtx.restore();
-
-            bCtx.save();
-            bCtx.translate(px, py);
-            bCtx.rotate(angle);
-            const g = bCtx.createRadialGradient(-rx * 0.15, -ry * 0.15, 0.2, 0, 0, rx);
-            g.addColorStop(0, '#FFFFFF');
-            g.addColorStop(0.65, '#C4C4C4');
-            g.addColorStop(1, '#121212');
-            bCtx.fillStyle = g;
-            bCtx.beginPath();
-            bCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-            bCtx.fill();
-            bCtx.restore();
-
-            rCtx.save();
-            rCtx.translate(px, py);
-            rCtx.rotate(angle);
-            rCtx.fillStyle = '#3A3A3A';
-            rCtx.beginPath();
-            rCtx.ellipse(0, 0, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
-            rCtx.fill();
-            rCtx.restore();
-          }
+          drawOne(x, y, angle, rx, ry, col);
+          // 端にかかる粒だけシームレスに折り返し描画（無駄な配列生成ゼロ）
+          if (x < edgePad) drawOne(x + size, y, angle, rx, ry, col);
+          else if (x > size - edgePad) drawOne(x - size, y, angle, rx, ry, col);
+          if (y < edgePad) drawOne(x, y + size, angle, rx, ry, col);
+          else if (y > size - edgePad) drawOne(x, y - size, angle, rx, ry, col);
         }
 
         // 混ぜ込み具材フレック（ねぎ・コーン・鶏肉・チャーシュー・パセリなど）
@@ -1535,7 +2381,7 @@
           for (let i = 0; i < f.count; i++) {
             const x = Math.random() * size;
             const y = Math.random() * size;
-            const r = f.minR + Math.random() * (f.maxR - f.minR);
+            const r = (f.minR + Math.random() * (f.maxR - f.minR)) * k;
             dCtx.fillStyle = f.color;
             dCtx.beginPath();
             dCtx.ellipse(x, y, r, r * (0.65 + Math.random() * 0.45), Math.random() * Math.PI, 0, Math.PI * 2);
@@ -1833,6 +2679,98 @@
         return tex;
       }
 
+      function createCheeseCrustTexture() {
+        const size = 256;
+        const c = document.createElement('canvas'); c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#F2D68A';
+        ctx.fillRect(0, 0, size, size);
+        // クリーミーなベシャメルとこんがりチーズの焼き色
+        for (let i = 0; i < 160; i++) {
+          const x = Math.random() * size, y = Math.random() * size;
+          const r = 6 + Math.random() * 24;
+          const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+          if (i % 4 === 0) {
+            g.addColorStop(0, 'rgba(138,68,20,0.72)');
+            g.addColorStop(0.6, 'rgba(196,118,34,0.35)');
+          } else if (i % 3 === 0) {
+            g.addColorStop(0, 'rgba(255,248,220,0.65)');
+            g.addColorStop(0.6, 'rgba(244,220,152,0.2)');
+          } else {
+            g.addColorStop(0, 'rgba(218,148,42,0.45)');
+          }
+          g.addColorStop(1, 'rgba(242,214,138,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createNoriTexture() {
+        const size = 256;
+        const c = document.createElement('canvas'); c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#151C14';
+        ctx.fillRect(0, 0, size, size);
+        for (let i = 0; i < 900; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(38,56,32,0.38)' : 'rgba(8,12,8,0.42)';
+          ctx.fillRect(Math.random() * size, Math.random() * size, 2 + Math.random() * 8, 1 + Math.random() * 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createSushiSalmonTexture() {
+        const size = 256;
+        const c = document.createElement('canvas'); c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#F27D49';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = 'rgba(255,232,216,0.72)';
+        ctx.lineWidth = 4;
+        for (let x = -size; x < size * 2; x += 26) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + 90, size);
+          ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createAnkakeAlphaTexture() {
+        const w = 128, h = 256;
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        // Canvas座標 y=0 が UV v=1 (皿の浅い際)、y=h が UV v=0 (かに玉側の深い中心)
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0.00, 'rgb(112,112,112)');
+        grad.addColorStop(0.14, 'rgb(184,184,184)');
+        grad.addColorStop(0.36, 'rgb(228,228,228)');
+        grad.addColorStop(1.00, 'rgb(236,236,236)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        // ほのかなとろみ濃度ムラ
+        for (let i = 0; i < 40; i++) {
+          const y = 30 + Math.random() * (h - 40);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(150,150,150,0.08)';
+          ctx.beginPath();
+          ctx.ellipse(Math.random() * w, y, 16 + Math.random() * 24, 5 + Math.random() * 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        return tex;
+      }
+
       // ==================== 器・料理メッシュ構築 ====================
 
       function registerXray(xrayMats, ...mats) {
@@ -1882,7 +2820,7 @@
       }
 
       function buildLatheBowl(bowl, group, xrayMats) {
-        const bottomThick = 0.45;
+        const bottomThick = bowl.bottomThick || 0.45;
         const innerBaseY = bowl.footHeight + bottomThick;
         const pts = [new THREE.Vector2(0, innerBaseY)];
         const steps = 26;
@@ -1929,6 +2867,22 @@
           mat = new THREE.MeshStandardMaterial({ map: TEX.gyudonOuter, roughness: 0.26, metalness: 0.06, envMapIntensity: 0.45 });
           innerLinerColor = 0xB83B24;
           rimColor = 0x1B1716;
+        } else if (bowl.style === 'donabe') {
+          mat = new THREE.MeshStandardMaterial({ map: TEX.donabe, roughness: 0.72, envMapIntensity: 0.28 });
+          innerLinerColor = 0x332D2A;
+          rimColor = 0x8F6240;
+        } else if (bowl.style === 'stonepot') {
+          mat = new THREE.MeshStandardMaterial({ map: TEX.stonePot, roughness: 0.78, metalness: 0.06, envMapIntensity: 0.26 });
+          innerLinerColor = 0x262423;
+          rimColor = 0x1A1817;
+        } else if (bowl.style === 'okayu' || bowl.style === 'ochazuke') {
+          mat = new THREE.MeshStandardMaterial({ map: TEX.okayuBowl, roughness: 0.34, envMapIntensity: 0.45 });
+          innerLinerColor = bowl.style === 'ochazuke' ? 0x465852 : 0x5B6662;
+          rimColor = 0x2C3A38;
+        } else if (bowl.style === 'kurigohan') {
+          mat = new THREE.MeshStandardMaterial({ map: TEX.smallBowl, roughness: 0.56, envMapIntensity: 0.35 });
+          innerLinerColor = 0x5E402E;
+          rimColor = 0x3A2316;
         } else {
           // katsudon
           mat = new THREE.MeshStandardMaterial({ map: TEX.katsudonOuter, roughness: 0.26, metalness: 0.04, envMapIntensity: 0.45 });
@@ -1941,6 +2895,16 @@
         mesh.receiveShadow = true;
         group.add(mesh);
         registerXray(xrayMats, mat);
+
+        // 土鍋には両耳（取っ手）を追加
+        if (bowl.style === 'donabe') {
+          for (const side of [-1, 1]) {
+            const ear = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 3.2), mat);
+            ear.position.set(side * (rTopOut + 0.45), innerBaseY + bowl.depth - 0.9, 0);
+            ear.castShadow = true; ear.receiveShadow = true;
+            group.add(ear);
+          }
+        }
 
         if (innerLinerColor !== null) {
           const inPts = [new THREE.Vector2(0, innerBaseY + 0.025)];
@@ -1998,6 +2962,7 @@
           seed = 12345,
           scaleMul = 1.0,
         } = opts;
+        const effectiveCount = Math.max(24, Math.round(count * (perfState.eco ? 0.42 : (IS_CONSTRAINED ? 0.68 : 1.0))));
         const rng = mulberry32(seed);
         const grainGeo = new THREE.SphereGeometry(0.155 * scaleMul, 6, 5);
         grainGeo.scale(1.75, 0.72, 0.88);
@@ -2008,7 +2973,7 @@
           emissive: baseColor === 0xFCFBF6 ? 0x161410 : 0x080604,
           envMapIntensity: 0.65,
         });
-        const inst = new THREE.InstancedMesh(grainGeo, grainMat, count);
+        const inst = new THREE.InstancedMesh(grainGeo, grainMat, effectiveCount);
         inst.castShadow = false;
         inst.receiveShadow = true;
 
@@ -2016,8 +2981,8 @@
         const col = new THREE.Color();
         const baseC = new THREE.Color(baseColor);
 
-        for (let i = 0; i < count; i++) {
-          const pt = samplePosFn(rng, i, count);
+        for (let i = 0; i < effectiveCount; i++) {
+          const pt = samplePosFn(rng, i, effectiveCount);
           dummy.position.set(pt.x, pt.y - 0.035, pt.z);
           dummy.rotation.set(
             (pt.tiltX || 0) + (rng() - 0.5) * 0.45,
@@ -2420,12 +3385,68 @@
       let xrayMaterials = [];
       let disposableTextures = [];
       let chopsticksObj = null, spoonObj = null, rengeObj = null;
+      let currentUtensilType = null, currentUtensilOffsetX = 10;
       let steamSystem = null;
       let resizeObserver = null;
+      let sceneDirty = true;
+      let lastSteamRender = 0;
+      let hasUserRotated = false;
 
       let xrayProgress = 0;
       let xrayTarget = 0;
       let animScoreHandle = null;
+
+      function markSceneDirty() {
+        sceneDirty = true;
+      }
+
+      function requestShadowUpdate() {
+        if (renderer && renderer.shadowMap) {
+          renderer.shadowMap.needsUpdate = true;
+        }
+        sceneDirty = true;
+      }
+
+      function applyPerformanceSettings() {
+        if (!renderer) return;
+        const maxDpr = perfState.eco ? 1.25 : (IS_CONSTRAINED ? 1.5 : 2.0);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+        if (steamSystem && perfState.eco) {
+          steamSystem.group.visible = false;
+        }
+        onWindowResize();
+        requestShadowUpdate();
+      }
+
+      function ensureUtensil(type) {
+        if (type === 'chopsticks') {
+          if (!chopsticksObj) { chopsticksObj = createChopsticks(); chopsticksObj.visible = false; scene.add(chopsticksObj); }
+          return chopsticksObj;
+        }
+        if (type === 'spoon') {
+          if (!spoonObj) { spoonObj = createSpoon(); spoonObj.visible = false; scene.add(spoonObj); }
+          return spoonObj;
+        }
+        if (type === 'renge') {
+          if (!rengeObj) { rengeObj = createRenge(); rengeObj.visible = false; scene.add(rengeObj); }
+          return rengeObj;
+        }
+        return null;
+      }
+
+      function setUtensilVisible(show, type = currentUtensilType, offsetX = currentUtensilOffsetX) {
+        if (chopsticksObj) chopsticksObj.visible = false;
+        if (spoonObj) spoonObj.visible = false;
+        if (rengeObj) rengeObj.visible = false;
+        if (show && type) {
+          const obj = ensureUtensil(type);
+          if (obj) {
+            obj.visible = true;
+            obj.position.set(offsetX, 0, 0);
+          }
+        }
+        requestShadowUpdate();
+      }
 
       const camState = {
         theta: 0.40,
@@ -2502,15 +3523,26 @@
           const h = container.clientHeight || 400;
           camera = new THREE.PerspectiveCamera(35, w / h, 1.0, 145);
 
-          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer = new THREE.WebGLRenderer({ antialias: !perfState.eco, powerPreference: 'high-performance' });
+          const maxDpr = perfState.eco ? 1.25 : (IS_CONSTRAINED ? 1.5 : 2.0);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
           renderer.setSize(w, h);
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          // 料理と光源は静止しているため毎フレームの影再描画を停止（GPU負荷を約半分に削減）
+          renderer.shadowMap.autoUpdate = false;
           renderer.outputEncoding = THREE.sRGBEncoding;
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
           renderer.toneMappingExposure = 0.92;
           container.appendChild(renderer.domElement);
+
+          // WebGLコンテキストロスト対策（スマホのスリープ復帰時フリーズ防止）
+          renderer.domElement.addEventListener('webglcontextlost', e => {
+            e.preventDefault();
+          }, false);
+          renderer.domElement.addEventListener('webglcontextrestored', () => {
+            requestShadowUpdate();
+          }, false);
 
           // 環境反射マップ（控えめな金属・艶表現用）
           const envTex = createStudioEnvMap(renderer);
@@ -2522,8 +3554,9 @@
           const keyLight = new THREE.DirectionalLight(0xFFF6E8, 0.98);
           keyLight.position.set(18, 22, 16);
           keyLight.castShadow = true;
-          keyLight.shadow.mapSize.width = 2048;
-          keyLight.shadow.mapSize.height = 2048;
+          const shadowRes = (perfState.eco || IS_CONSTRAINED) ? 1024 : 2048;
+          keyLight.shadow.mapSize.width = shadowRes;
+          keyLight.shadow.mapSize.height = shadowRes;
           keyLight.shadow.camera.near = 5;
           keyLight.shadow.camera.far = 75;
           const d = 22;
@@ -2543,66 +3576,14 @@
 
           // 木製ダイニングテーブル（ランチョンマットは置かない＝上級でサイズヒント漏洩防止）
           const table = new THREE.Mesh(
-            new THREE.CylinderGeometry(68, 68, 2, 64),
+            new THREE.CylinderGeometry(68, 68, 2, 48),
             new THREE.MeshStandardMaterial({ map: createWoodTexture(), roughness: 0.82, metalness: 0.0, envMapIntensity: 0.25 })
           );
           table.position.y = -1.01;
           table.receiveShadow = true;
           scene.add(table);
 
-          // テクスチャ事前生成
-          TEX.whiteRice = createGrainTexture('#BFB6A6', () => {
-            const l = 246 + Math.floor(Math.random() * 10);
-            return `rgb(${l},${l - 1},${l - 5})`;
-          }, [], 'rgba(104,95,82,0.50)', 2.0);
-          TEX.ketchupRice = createGrainTexture('#C45529', () => {
-            const r = 216 + Math.floor(Math.random() * 30);
-            const g = 88 + Math.floor(Math.random() * 34);
-            const b = 42 + Math.floor(Math.random() * 24);
-            return `rgb(${r},${g},${b})`;
-          }, [
-            { color: '#5A8D47', count: 16, minR: 3.5, maxR: 5.0 },
-            { color: '#E8C9A8', count: 14, minR: 3.5, maxR: 5.2 },
-          ], 'rgba(120,44,18,0.45)', 2.0);
-          TEX.butterRice = createGrainTexture('#DBC994', () => {
-            const r = 240 + Math.floor(Math.random() * 14);
-            const g = 224 + Math.floor(Math.random() * 20);
-            const b = 160 + Math.floor(Math.random() * 32);
-            return `rgb(${r},${g},${b})`;
-          }, [
-            { color: '#EFC235', count: 18, minR: 3.2, maxR: 4.6 },
-            { color: '#3F7D3E', count: 18, minR: 2.0, maxR: 3.2 },
-          ], 'rgba(130,112,68,0.42)', 2.0);
-          TEX.chahanRice = createGrainTexture('#C9A255', () => {
-            const r = 224 + Math.floor(Math.random() * 26);
-            const g = 190 + Math.floor(Math.random() * 32);
-            const b = 108 + Math.floor(Math.random() * 34);
-            return `rgb(${r},${g},${b})`;
-          }, [
-            { color: '#3E8442', count: 26, minR: 2.4, maxR: 4.0 },
-            { color: '#9E4B38', count: 18, minR: 3.0, maxR: 4.8 },
-            { color: '#F6DC6E', count: 24, minR: 3.2, maxR: 5.0 },
-          ], 'rgba(116,84,36,0.45)', 2.0);
-          TEX.standardBowl = createStandardBowlTexture();
-          TEX.smallBowl = createSpeckledCeramicTexture('#946242', 'rgba(55,32,18,0.32)', '#3D2315');
-          TEX.donburiBlack = createSpeckledCeramicTexture('#241E1C', 'rgba(165,122,76,0.18)', '#945930');
-          TEX.cafeBowl = createSpeckledCeramicTexture('#3B4F39', 'rgba(235,230,218,0.18)', '#9A7854');
-          TEX.gyudonOuter = createGyudonOuterTexture();
-          TEX.katsudonOuter = createKatsudonOuterTexture();
-          TEX.chahanPlate = createChahanPlateTexture();
-          TEX.egg = createEggTexture(false);
-          TEX.eggSwirl = createEggTexture(true);
-          TEX.curry = createCurryTexture();
-          TEX.panko = createPankoTexture();
-          TEX.beef = createBeefTexture();
-
-          // 比較対象
-          chopsticksObj = createChopsticks();
-          spoonObj = createSpoon();
-          rengeObj = createRenge();
-          scene.add(chopsticksObj, spoonObj, rengeObj);
-
-          // 湯気
+          // 湯気（各料理テクスチャとカトラリーは初回使用時にオンデマンド遅延生成）
           steamSystem = createSteamSystem();
 
           setupPointerControls(container);
@@ -2611,6 +3592,12 @@
             resizeObserver.observe(container);
           }
           window.addEventListener('resize', onWindowResize);
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+              lastFrameTime = performance.now();
+              markSceneDirty();
+            }
+          });
           onWindowResize();
 
           lastFrameTime = performance.now();
@@ -2703,23 +3690,86 @@
           params.peakY = ri.peakY; params.riceWidth = ri.width;
           utensilOffsetX = params.boxW / 2 + 2.8;
           steamY = 4.5;
+        } else if (dish.id === 'tenshinhan') {
+          const ri = buildTenshinhanScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.riceWidth = ri.width;
+          utensilOffsetX = params.plateRx + 2.2;
+          steamY = ri.peakY + 0.8;
+        } else if (dish.id === 'onigiri') {
+          const ri = buildOnigiriScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.riceWidth = ri.width;
+          utensilOffsetX = 12.4;
+          steamY = 5.0;
+        } else if (dish.id === 'sushi') {
+          const ri = buildSushiScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.riceWidth = ri.width;
+          utensilOffsetX = 19.2;
+          steamY = 4.0;
+        } else if (dish.id === 'makizushi') {
+          const ri = buildMakizushiScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.riceWidth = ri.width;
+          utensilOffsetX = 12.2;
+          steamY = 4.0;
+        } else if (dish.id === 'taimeshi') {
+          const ri = buildTaimeshiScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.baseY = params.innerBaseY; params.riceWidth = ri.width;
+          utensilOffsetX = params.bowl.diameter / 2 + 3.2;
+          steamY = ri.peakY + 1.0;
+        } else if (dish.id === 'kurigohan') {
+          const ri = buildKurigohanScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.baseY = params.innerBaseY; params.riceWidth = ri.width;
+          utensilOffsetX = params.bowl.diameter / 2 + 2.2;
+          steamY = ri.peakY + 0.6;
+        } else if (dish.id === 'okayu') {
+          const ri = buildOkayuScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.baseY = params.innerBaseY; params.riceWidth = ri.width;
+          utensilOffsetX = params.bowl.diameter / 2 + 2.3;
+          steamY = ri.peakY + 0.6;
+        } else if (dish.id === 'ochazuke') {
+          const ri = buildOchazukeScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.baseY = params.innerBaseY; params.riceWidth = ri.width;
+          utensilOffsetX = params.bowl.diameter / 2 + 2.2;
+          steamY = ri.peakY + 1.0;
+        } else if (dish.id === 'zosui') {
+          const ri = buildZosuiScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.baseY = params.innerBaseY; params.riceWidth = ri.width;
+          utensilOffsetX = params.bowl.diameter / 2 + 3.2;
+          steamY = ri.peakY + 1.1;
+        } else if (dish.id === 'bibimbap') {
+          const ri = buildBibimbapScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.baseY = params.innerBaseY; params.riceWidth = ri.width;
+          utensilOffsetX = params.bowl.diameter / 2 + 3.1;
+          steamY = ri.peakY + 1.2;
+        } else if (dish.id === 'paella') {
+          const ri = buildPaellaScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.riceWidth = ri.width;
+          utensilOffsetX = params.panR + 3.6;
+          steamY = ri.peakY + 1.0;
+        } else if (dish.id === 'soup_curry') {
+          const ri = buildSoupCurryScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.riceWidth = ri.width;
+          utensilOffsetX = 14.5;
+          steamY = 4.6;
+        } else if (dish.id === 'doria') {
+          const ri = buildDoriaScene(params, currentGroup, xrayMaterials, rng);
+          params.peakY = ri.peakY; params.riceWidth = ri.width;
+          utensilOffsetX = params.dishRx + 3.2;
+          steamY = ri.peakY + 1.3;
         }
 
         scene.add(currentGroup);
 
-        // 比較対象表示
-        chopsticksObj.visible = showUtensil && dish.utensil === 'chopsticks';
-        spoonObj.visible = showUtensil && dish.utensil === 'spoon';
-        rengeObj.visible = showUtensil && dish.utensil === 'renge';
-        if (chopsticksObj.visible) chopsticksObj.position.set(utensilOffsetX, 0, 0);
-        if (spoonObj.visible) spoonObj.position.set(utensilOffsetX, 0, 0);
-        if (rengeObj.visible) rengeObj.position.set(utensilOffsetX, 0, 0);
+        // 比較対象表示（オンデマンド生成＋影更新）
+        currentUtensilType = dish.utensil;
+        currentUtensilOffsetX = utensilOffsetX;
+        setUtensilVisible(showUtensil, dish.utensil, utensilOffsetX);
 
         // 湯気設定
         if (steamSystem) {
           steamSystem.enabled = Boolean(dish.steam);
           steamSystem.baseY = steamY;
         }
+        requestShadowUpdate();
       }
 
       function buildWhitePlateScene(p, group, xrayMats) {
@@ -3366,6 +4416,996 @@
         return { peakY: baseY + riceH, width: riceW };
       }
 
+      // ==================== 新規13種の3D料理ビルダー ====================
+
+      function buildTenshinhanScene(p, group, xrayMats, rng) {
+        // 中華丸深皿
+        const plateMat = new THREE.MeshStandardMaterial({ map: TEX.chahanPlate, roughness: 0.22 });
+        const plate = createPlateMesh(p.plateRx, p.plateRz, 3.0, plateMat, 64, 0xB82B24);
+        group.add(plate);
+        registerXray(xrayMats, plateMat);
+        if (plate.userData.rimMat) registerXray(xrayMats, plate.userData.rimMat);
+
+        // 中身の白ごはんドーム
+        const riceGeo = createEllipticDomeGeometry(p.riceRx, p.riceRz, p.riceH, 0.72, 0.08, 0);
+        const riceMesh = new THREE.Mesh(riceGeo, createWhiteRiceMaterial());
+        riceMesh.position.set(0, p.baseY, 0);
+        riceMesh.castShadow = true; riceMesh.receiveShadow = true;
+        group.add(riceMesh);
+        addSurfaceRiceGrains(group, {
+          count: 240, baseColor: 0xFCFBF6, seed: Math.round(p.riceH * 1400),
+          samplePosFn: (r2) => {
+            const u = Math.sqrt(r2()) * 0.94, a = r2() * Math.PI * 2;
+            return { x: p.riceRx * u * Math.cos(a), y: p.baseY + getDomeProfile(u, p.riceH, 0.72), z: p.riceRz * u * Math.sin(a) };
+          },
+        });
+
+        // ふわとろかに玉（白ごはんを覆う厚めの黄金卵ドーム）
+        const eggRx = p.riceRx + 0.55;
+        const eggRz = p.riceRz + 0.55;
+        const eggH = p.riceH + 0.65;
+        const eggGeo = createEllipticDomeGeometry(eggRx, eggRz, eggH, 0.70, 0.12, 0);
+        const eggMat = new THREE.MeshStandardMaterial({ map: TEX.eggSwirl, roughness: 0.22, envMapIntensity: 0.58 });
+        const eggMesh = new THREE.Mesh(eggGeo, eggMat);
+        eggMesh.position.set(0, p.baseY + 0.02, 0);
+        eggMesh.castShadow = true; eggMesh.receiveShadow = true;
+        group.add(eggMesh);
+        registerXray(xrayMats, eggMat);
+
+        // 皿の内側カーブにぴったり沿う琥珀あんかけ水面（メニスカス＋水深色変化＋クリアコート艶）
+        const surfaceY = Math.min(1.70, p.baseY + 0.88 + p.riceH * 0.05);
+        const anMat = new THREE.MeshPhysicalMaterial({
+          color: 0xFFFFFF,
+          vertexColors: true,
+          alphaMap: TEX.ankakeAlpha,
+          roughness: 0.05,
+          metalness: 0.03,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false,
+          envMapIntensity: 1.20,
+        });
+        const anPoolGeo = createTenshinhanAnkakeGeometry(p.plateRx, p.plateRz, 3.0, surfaceY, eggRx, eggRz);
+        const anPool = new THREE.Mesh(anPoolGeo, anMat);
+        anPool.renderOrder = 2;
+        group.add(anPool);
+        registerXray(xrayMats, anMat);
+
+        // かに玉の上にもとろりとかけた半透明あんかけの艶コート
+        const glazeGeo = createEllipticDomeGeometry(eggRx + 0.08, eggRz + 0.08, eggH + 0.08, 0.70, 0.02, 0);
+        const glazeMat = new THREE.MeshPhysicalMaterial({
+          color: 0xA65218,
+          roughness: 0.04,
+          metalness: 0.02,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          transparent: true,
+          opacity: 0.34,
+          depthWrite: false,
+          envMapIntensity: 1.15,
+        });
+        const glazeMesh = new THREE.Mesh(glazeGeo, glazeMat);
+        glazeMesh.position.set(0, p.baseY + 0.03, 0);
+        glazeMesh.renderOrder = 3;
+        group.add(glazeMesh);
+        registerXray(xrayMats, glazeMat);
+
+        // あんかけの水面に浮かぶ刻みネギ（液面のリアリティを強調）
+        const negiMat = new THREE.MeshStandardMaterial({ color: 0x4E9438, roughness: 0.38 });
+        registerXray(xrayMats, negiMat);
+        const yFloor = 0.465, ySlopeMid = 3.0 * 0.56 + 0.465;
+        const wallR = p.plateRx * (0.75 + ((surfaceY - yFloor) / (ySlopeMid - yFloor)) * 0.15);
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + rng() * 0.5;
+          const rMin = Math.max(eggRx, eggRz) + 0.55;
+          const rMax = Math.max(rMin + 0.4, wallR - 0.85);
+          const rr = rMin + rng() * (rMax - rMin);
+          const negi = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.075, 6, 12), negiMat);
+          negi.rotation.x = Math.PI / 2;
+          negi.position.set(Math.cos(a) * rr, surfaceY + 0.03, Math.sin(a) * rr);
+          group.add(negi);
+        }
+
+        // カニのほぐし身＆グリーンピース
+        const crabMat = new THREE.MeshStandardMaterial({ color: 0xDC483A, roughness: 0.36 });
+        const peaMat = new THREE.MeshStandardMaterial({ color: 0x4E9A40, roughness: 0.30 });
+        registerXray(xrayMats, crabMat, peaMat);
+        for (let i = 0; i < 14; i++) {
+          const a = rng() * Math.PI * 2, u = 0.15 + rng() * 0.65;
+          const x = (p.riceRx + 0.45) * u * Math.cos(a), z = (p.riceRz + 0.45) * u * Math.sin(a);
+          const y = p.baseY + getDomeProfile(u, eggH, 0.70) + 0.10;
+          const c = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.24), crabMat);
+          c.position.set(x, y, z);
+          c.rotation.set((rng() - 0.5) * 0.3, rng() * Math.PI, (rng() - 0.5) * 0.3);
+          group.add(c);
+        }
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + 0.3;
+          const u = 0.12 + rng() * 0.28;
+          const x = p.riceRx * u * Math.cos(a), z = p.riceRz * u * Math.sin(a);
+          const y = p.baseY + getDomeProfile(u, eggH, 0.70) + 0.20;
+          const pea = new THREE.Mesh(new THREE.SphereGeometry(0.30, 10, 8), peaMat);
+          pea.position.set(x, y, z);
+          group.add(pea);
+        }
+
+        return { peakY: p.baseY + p.riceH, width: p.riceRx * 2 };
+      }
+
+      function buildOnigiriScene(p, group, xrayMats, rng) {
+        // 焼杉風の和皿（黒系角丸プレート）
+        const plateShape = createRoundedRectShape(21.6, 13.6, 1.4);
+        const plateGeo = new THREE.ExtrudeGeometry(plateShape, { depth: 0.55, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.12, bevelSegments: 2 });
+        plateGeo.rotateX(-Math.PI / 2);
+        const plateMat = new THREE.MeshStandardMaterial({ color: 0x3A322D, roughness: 0.62, envMapIntensity: 0.30 });
+        const plate = new THREE.Mesh(plateGeo, plateMat);
+        plate.position.y = 0.12;
+        plate.castShadow = true; plate.receiveShadow = true;
+        group.add(plate);
+        registerXray(xrayMats, plateMat);
+
+        const riceMat = createWhiteRiceMaterial();
+        const noriMat = new THREE.MeshStandardMaterial({ map: TEX.nori, roughness: 0.82, envMapIntensity: 0.18, side: THREE.DoubleSide });
+        registerXray(xrayMats, noriMat);
+
+        const toppingColors = [0xEB7F64, 0xB81E24]; // 鮭・梅
+        let maxHeight = 5.0;
+
+        p.slots.forEach((sl, idx) => {
+          const og = new THREE.Group();
+          const built = createOnigiriRiceGeometry(p.rTri, p.thick);
+          maxHeight = built.height;
+          const riceMesh = new THREE.Mesh(built.geo, riceMat);
+          riceMesh.castShadow = true; riceMesh.receiveShadow = true;
+          og.add(riceMesh);
+
+          // 黒い焼き海苔（正立三角おにぎりの斜辺からはみ出さない定番の直巻き帯スタイル）
+          const noriW = p.rTri * 1.16;
+          const noriH = built.height * 0.56;
+          const noriDepth = p.thick + 0.24;
+          const noriFront = new THREE.Mesh(new THREE.BoxGeometry(noriW, noriH, 0.10), noriMat);
+          noriFront.position.set(0, noriH / 2 + 0.02, noriDepth / 2);
+          const noriBack = new THREE.Mesh(new THREE.BoxGeometry(noriW, noriH, 0.10), noriMat);
+          noriBack.position.set(0, noriH / 2 + 0.02, -noriDepth / 2);
+          const noriBot = new THREE.Mesh(new THREE.BoxGeometry(noriW, 0.10, noriDepth + 0.10), noriMat);
+          noriBot.position.set(0, 0.05, 0);
+          og.add(noriFront, noriBack, noriBot);
+
+          // 表面に立体米粒（正立三角の海苔に隠れない上側・左右コーナーの露出部だけに配置）
+          addSurfaceRiceGrains(og, {
+            count: 95, baseColor: 0xFCFBF6, scaleMul: 0.85, seed: 5100 + idx * 777 + Math.round(p.rTri * 100),
+            samplePosFn: (r2) => {
+              const side = r2() > 0.5 ? 1 : -1;
+              for (let tries = 0; tries < 14; tries++) {
+                const u = Math.sqrt(r2()) * 0.84;
+                const t = r2() * Math.PI * 2;
+                const rr = p.rTri * (1 + 0.17 * Math.cos(3 * (t - Math.PI / 2))) * u;
+                const x = Math.cos(t) * rr;
+                const y = Math.sin(t) * rr - built.minY;
+                if (y > noriH + 0.16 || Math.abs(x) > noriW * 0.5 + 0.14) {
+                  return { x, y: Math.max(0.28, Math.min(built.height - 0.35, y)), z: side * (p.thick / 2 - 0.02) };
+                }
+              }
+              return { x: (r2() - 0.5) * p.rTri * 0.52, y: noriH + 0.30 + r2() * Math.max(0.3, built.height - noriH - 0.72), z: side * (p.thick / 2 - 0.02) };
+            },
+          });
+
+          // 三角形のてっぺん（+Y頂点）にちょこんと乗る具材目印（鮭フレーク / 梅干し）
+          const topMat = new THREE.MeshStandardMaterial({ color: toppingColors[idx % 2], roughness: 0.35 });
+          registerXray(xrayMats, topMat);
+          const topMark = new THREE.Mesh(new THREE.SphereGeometry(0.54, 14, 10), topMat);
+          topMark.scale.set(1.15, 0.65, 1.0);
+          topMark.position.set(0, built.height - 0.18, 0.12);
+          og.add(topMark);
+
+          og.position.set(sl.x, p.baseY, sl.z);
+          og.rotation.y = sl.rotY;
+          group.add(og);
+        });
+
+        // 添えのたくあん2切れ
+        const takuanMat = new THREE.MeshStandardMaterial({ color: 0xEBC838, roughness: 0.35 });
+        registerXray(xrayMats, takuanMat);
+        for (let i = 0; i < 2; i++) {
+          const tk = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.45, 20, 1, false, 0, Math.PI), takuanMat);
+          tk.position.set(7.8 + i * 0.9, p.baseY + 0.22, 3.2 + i * 0.45);
+          tk.rotation.y = 0.5 + i * 0.4;
+          tk.castShadow = true;
+          group.add(tk);
+        }
+
+        return { peakY: p.baseY + maxHeight, width: p.rTri * 4.8 };
+      }
+
+      function buildSushiScene(p, group, xrayMats, rng) {
+        // ゆったり間隔の白木寿司下駄（34.4×16.6cm＋2本の足）
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0xDFC49B, roughness: 0.62, envMapIntensity: 0.25 });
+        const darkFootMat = new THREE.MeshStandardMaterial({ color: 0x9E7B50, roughness: 0.68 });
+        registerXray(xrayMats, woodMat, darkFootMat);
+
+        const board = new THREE.Mesh(new THREE.BoxGeometry(34.4, 0.72, 16.6), woodMat);
+        board.position.set(0, 1.26, 0);
+        board.castShadow = true; board.receiveShadow = true;
+        group.add(board);
+        for (const sx of [-11.5, 11.5]) {
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.90, 15.2), darkFootMat);
+          foot.position.set(sx, 0.45, 0);
+          foot.castShadow = true; foot.receiveShadow = true;
+          group.add(foot);
+        }
+
+        // 緑バランの葉
+        const baranMat = new THREE.MeshStandardMaterial({ color: 0x35823B, roughness: 0.55, side: THREE.DoubleSide });
+        registerXray(xrayMats, baranMat);
+        const leaf = new THREE.Mesh(new THREE.PlaneGeometry(29.2, 12.6), baranMat);
+        leaf.rotation.x = -Math.PI / 2;
+        leaf.position.set(-1.8, p.baseY + 0.015, 0);
+        group.add(leaf);
+
+        // 6貫それぞれのネタ定義（マグロ・サーモン・エビ・玉子・イカ・ハマチ）
+        const netaDefs = [
+          { name: 'maguro', mat: new THREE.MeshStandardMaterial({ color: 0xC42622, roughness: 0.16, envMapIntensity: 0.65 }), thick: 0.68 },
+          { name: 'salmon', mat: new THREE.MeshStandardMaterial({ map: TEX.sushiSalmon, roughness: 0.18, envMapIntensity: 0.60 }), thick: 0.66 },
+          { name: 'ebi',    mat: new THREE.MeshStandardMaterial({ color: 0xEB6B38, roughness: 0.24, envMapIntensity: 0.55 }), thick: 0.62, hasTail: true },
+          { name: 'tamago', mat: new THREE.MeshStandardMaterial({ map: TEX.egg, roughness: 0.42 }), thick: 0.95, hasBelt: true },
+          { name: 'ika',    mat: new THREE.MeshStandardMaterial({ color: 0xF5F3EE, roughness: 0.14, envMapIntensity: 0.70 }), thick: 0.56 },
+          { name: 'hamachi',mat: new THREE.MeshStandardMaterial({ color: 0xEAD4C8, roughness: 0.18, envMapIntensity: 0.62 }), thick: 0.65 },
+        ];
+        const noriBeltMat = new THREE.MeshStandardMaterial({ map: TEX.nori, roughness: 0.8 });
+        registerXray(xrayMats, noriBeltMat);
+        netaDefs.forEach(n => registerXray(xrayMats, n.mat));
+
+        const riceMat = createWhiteRiceMaterial();
+
+        p.slots.forEach((sl, idx) => {
+          const piece = new THREE.Group();
+          // シャリ（酢飯俵型）
+          const shariGeo = createEllipticDomeGeometry(p.shariRx, p.shariRz, p.shariH, 0.52, 0.04, 0);
+          const shari = new THREE.Mesh(shariGeo, riceMat);
+          shari.castShadow = true; shari.receiveShadow = true;
+          piece.add(shari);
+
+          addSurfaceRiceGrains(piece, {
+            count: 55, baseColor: 0xFCFBF6, scaleMul: 0.85, seed: 8200 + idx * 313,
+            samplePosFn: (r2) => {
+              const u = Math.sqrt(r2()) * 0.94, a = r2() * Math.PI * 2;
+              return { x: p.shariRx * u * Math.cos(a), y: getDomeProfile(u, p.shariH, 0.52), z: p.shariRz * u * Math.sin(a) };
+            },
+          });
+
+          // ネタ（シャリを上品に覆う曲面スライス・隣同士しっかり間隔確保）
+          const nd = netaDefs[idx % netaDefs.length];
+          const netaW = p.shariRx * 2.28;
+          const netaD = p.shariRz * 2.05;
+          const netaGeo = new THREE.BoxGeometry(netaW, nd.thick, netaD, 14, 1, 6);
+          const npos = netaGeo.attributes.position;
+          for (let k = 0; k < npos.count; k++) {
+            const nx = npos.getX(k) / (netaW / 2);
+            const nz = npos.getZ(k) / (netaD / 2);
+            // シャリの背中に沿ってしなるカーブ
+            const drape = -0.72 * nx * nx - 0.14 * nz * nz;
+            npos.setY(k, npos.getY(k) + drape);
+          }
+          netaGeo.computeVertexNormals();
+          const netaMesh = new THREE.Mesh(netaGeo, nd.mat);
+          netaMesh.position.y = p.shariH + nd.thick * 0.35;
+          netaMesh.castShadow = true; netaMesh.receiveShadow = true;
+          piece.add(netaMesh);
+
+          if (nd.hasTail) {
+            const tailMat = new THREE.MeshStandardMaterial({ color: 0xC8281D, roughness: 0.25 });
+            registerXray(xrayMats, tailMat);
+            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.15, 6), tailMat);
+            tail.rotation.z = -Math.PI / 2 - 0.32;
+            tail.scale.set(0.35, 1, 1.15);
+            tail.position.set(netaW * 0.52, p.shariH - 0.15, 0);
+            piece.add(tail);
+          }
+          if (nd.hasBelt) {
+            const belt = new THREE.Mesh(new THREE.BoxGeometry(0.95, p.shariH + nd.thick + 0.15, netaD + 0.12), noriBeltMat);
+            belt.position.y = (p.shariH + nd.thick) * 0.5;
+            piece.add(belt);
+          }
+
+          piece.position.set(sl.x, p.baseY, sl.z);
+          piece.rotation.y = sl.rotY;
+          group.add(piece);
+        });
+
+        // ガリ（甘酢生姜）とわさび（右端に余裕をもって配置）
+        const gariMat = new THREE.MeshStandardMaterial({ color: 0xF5D2C6, roughness: 0.35, side: THREE.DoubleSide });
+        const wasabiMat = new THREE.MeshStandardMaterial({ color: 0x79A844, roughness: 0.72 });
+        registerXray(xrayMats, gariMat, wasabiMat);
+        for (let i = 0; i < 6; i++) {
+          const g = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.3), gariMat);
+          g.position.set(14.9 + (rng() - 0.5) * 1.1, p.baseY + 0.35 + i * 0.12, 4.2 + (rng() - 0.5) * 1.0);
+          g.rotation.set(-Math.PI / 2 + (rng() - 0.5) * 0.6, rng() * Math.PI, (rng() - 0.5) * 0.4);
+          group.add(g);
+        }
+        const wasabi = new THREE.Mesh(new THREE.ConeGeometry(0.80, 1.15, 10), wasabiMat);
+        wasabi.position.set(14.9, p.baseY + 0.58, -4.0);
+        group.add(wasabi);
+
+        return { peakY: p.baseY + p.shariH, width: 25.0 };
+      }
+
+      function buildMakizushiScene(p, group, xrayMats, rng) {
+        // 黒スレート長角皿
+        const plateShape = createRoundedRectShape(20.8, 12.6, 0.8);
+        const plateGeo = new THREE.ExtrudeGeometry(plateShape, { depth: 0.45, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2 });
+        plateGeo.rotateX(-Math.PI / 2);
+        const plateMat = new THREE.MeshStandardMaterial({ color: 0x252527, roughness: 0.55, envMapIntensity: 0.35 });
+        const plate = new THREE.Mesh(plateGeo, plateMat);
+        plate.position.y = 0.08;
+        plate.castShadow = true; plate.receiveShadow = true;
+        group.add(plate);
+        registerXray(xrayMats, plateMat);
+
+        const riceMat = createWhiteRiceMaterial();
+        const noriMat = new THREE.MeshStandardMaterial({ map: TEX.nori, roughness: 0.80, side: THREE.DoubleSide });
+        const tamagoMat = new THREE.MeshStandardMaterial({ color: 0xF4C846, roughness: 0.4 });
+        const cucuMat = new THREE.MeshStandardMaterial({ color: 0x4EA342, roughness: 0.3 });
+        const tunaMat = new THREE.MeshStandardMaterial({ color: 0xC62B26, roughness: 0.22 });
+        const kanpyoMat = new THREE.MeshStandardMaterial({ color: 0x6E3E1E, roughness: 0.45 });
+        registerXray(xrayMats, noriMat, tamagoMat, cucuMat, tunaMat, kanpyoMat);
+
+        p.slots.forEach((sl, idx) => {
+          const mg = new THREE.Group();
+          // 酢飯ドーナツ環（具材芯を厳密に差し引いた中空円筒）
+          const ringGeo = createMakizushiRingGeometry(p.rOut, p.rCore, p.sliceH);
+          const ringMesh = new THREE.Mesh(ringGeo, riceMat);
+          ringMesh.castShadow = true; ringMesh.receiveShadow = true;
+          mg.add(ringMesh);
+
+          // 上面リングに立体米粒
+          addSurfaceRiceGrains(mg, {
+            count: 48, baseColor: 0xFCFBF6, scaleMul: 0.82, seed: 9100 + idx * 197,
+            samplePosFn: (r2) => {
+              const a = r2() * Math.PI * 2;
+              const rr = p.rCore + 0.14 + r2() * Math.max(0.2, p.rOut - p.rCore - 0.28);
+              return { x: Math.cos(a) * rr, y: p.sliceH + 0.02, z: Math.sin(a) * rr };
+            },
+          });
+
+          // 外周の黒い海苔ジャケット（開放円筒）
+          const noriGeo = new THREE.CylinderGeometry(p.rOut + 0.06, p.rOut + 0.06, p.sliceH + 0.04, 32, 1, true);
+          const noriMesh = new THREE.Mesh(noriGeo, noriMat);
+          noriMesh.position.y = p.sliceH / 2;
+          noriMesh.castShadow = true;
+          mg.add(noriMesh);
+
+          // 中央の具材芯（玉子・きゅうり・マグロ・かんぴょうの4色構成）
+          const coreH = p.sliceH + 0.03;
+          const rSub = p.rCore * 0.48;
+          const cores = [
+            { x: -rSub * 0.85, z: -rSub * 0.65, mat: tamagoMat },
+            { x:  rSub * 0.85, z: -rSub * 0.65, mat: cucuMat },
+            { x: -rSub * 0.70, z:  rSub * 0.80, mat: tunaMat },
+            { x:  rSub * 0.75, z:  rSub * 0.75, mat: kanpyoMat },
+          ];
+          cores.forEach(c => {
+            const cm = new THREE.Mesh(new THREE.CylinderGeometry(rSub * 0.92, rSub * 0.92, coreH, 12), c.mat);
+            cm.position.set(c.x, coreH / 2, c.z);
+            mg.add(cm);
+          });
+
+          mg.position.set(sl.x, p.baseY, sl.z);
+          group.add(mg);
+        });
+
+        // わさび＆ガリ
+        const gariMat = new THREE.MeshStandardMaterial({ color: 0xF4CFC2, roughness: 0.35, side: THREE.DoubleSide });
+        const wasabiMat = new THREE.MeshStandardMaterial({ color: 0x7BA944, roughness: 0.7 });
+        registerXray(xrayMats, gariMat, wasabiMat);
+        for (let i = 0; i < 5; i++) {
+          const g = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.1), gariMat);
+          g.position.set(8.2 + (rng() - 0.5) * 0.9, p.baseY + 0.3 + i * 0.1, 3.0 + (rng() - 0.5) * 0.8);
+          g.rotation.set(-Math.PI / 2 + (rng() - 0.5) * 0.5, rng() * Math.PI, 0);
+          group.add(g);
+        }
+        const wasabi = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.95, 10), wasabiMat);
+        wasabi.position.set(8.3, p.baseY + 0.48, -3.0);
+        group.add(wasabi);
+
+        return { peakY: p.baseY + p.sliceH, width: 14.0 };
+      }
+
+      function buildTaimeshiScene(p, group, xrayMats, rng) {
+        const innerBaseY = buildLatheBowl(p.bowl, group, xrayMats);
+        p.innerBaseY = innerBaseY;
+        const built = createBowlRiceGeometry(p.bowl, p.p, true, 0.08);
+        const riceMat = new THREE.MeshStandardMaterial({
+          map: TEX.dashiRice.map,
+          bumpMap: TEX.dashiRice.bumpMap,
+          bumpScale: 0.34,
+          roughnessMap: TEX.dashiRice.roughnessMap,
+          roughness: 0.36,
+          vertexColors: true,
+        });
+        const riceMesh = new THREE.Mesh(built.geo, riceMat);
+        riceMesh.position.y = innerBaseY;
+        riceMesh.castShadow = true; riceMesh.receiveShadow = true;
+        group.add(riceMesh);
+        addSurfaceRiceGrains(group, {
+          count: 260, baseColor: 0xECE0C6, seed: 3301,
+          samplePosFn: (r2) => {
+            const u = Math.sqrt(r2()) * 0.94, a = r2() * Math.PI * 2, r = u * built.rEdge;
+            return { x: Math.cos(a) * r, y: innerBaseY + built.shape.yEdge + getDomeProfile(u, built.shape.domeH, 0.78), z: Math.sin(a) * r };
+          },
+        });
+
+        // こんがり焼き鯛の切り身2枚（皮目のピンク茶色＋ふっくら白身）
+        const fleshMat = new THREE.MeshStandardMaterial({ color: 0xF3ECE2, roughness: 0.55 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xC96F4B, roughness: 0.32, envMapIntensity: 0.5 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x368B3C, roughness: 0.55, side: THREE.DoubleSide });
+        const gingerMat = new THREE.MeshStandardMaterial({ color: 0xE5D4A0, roughness: 0.5 });
+        registerXray(xrayMats, fleshMat, skinMat, leafMat, gingerMat);
+
+        for (let i = 0; i < 2; i++) {
+          const fg = new THREE.Group();
+          const len = built.rEdge * 1.25;
+          const fillet = new THREE.Mesh(new THREE.BoxGeometry(len, 0.95, 2.7), fleshMat);
+          fillet.castShadow = true;
+          const skin = new THREE.Mesh(new THREE.BoxGeometry(len * 0.96, 0.16, 2.55), skinMat);
+          skin.position.y = 0.52;
+          fg.add(fillet, skin);
+          const zOff = i === 0 ? -1.45 : 1.55;
+          const yTop = innerBaseY + built.shape.yEdge + built.shape.domeH + 0.32;
+          fg.position.set(i === 0 ? -0.4 : 0.5, yTop, zOff);
+          fg.rotation.set((i === 0 ? 0.08 : -0.07), (i === 0 ? 0.18 : -0.14), (i === 0 ? 0.04 : -0.05));
+          group.add(fg);
+        }
+        // 三つ葉＆針生姜
+        for (let i = 0; i < 8; i++) {
+          const lf = new THREE.Mesh(new THREE.CircleGeometry(0.58, 6), leafMat);
+          lf.rotation.x = -Math.PI / 2 + (rng() - 0.5) * 0.4;
+          lf.position.set((rng() - 0.5) * 4.5, innerBaseY + built.shape.yEdge + built.shape.domeH + 1.05, (rng() - 0.5) * 3.5);
+          group.add(lf);
+        }
+        for (let i = 0; i < 10; i++) {
+          const gi = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.08), gingerMat);
+          gi.position.set((rng() - 0.5) * 3.0, innerBaseY + built.shape.yEdge + built.shape.domeH + 1.0, (rng() - 0.5) * 2.5);
+          gi.rotation.y = rng() * Math.PI;
+          group.add(gi);
+        }
+
+        return { peakY: innerBaseY + built.shape.yEdge + built.shape.domeH, width: built.shape.rEdge * 2 };
+      }
+
+      function buildKurigohanScene(p, group, xrayMats, rng) {
+        const innerBaseY = buildLatheBowl(p.bowl, group, xrayMats);
+        p.innerBaseY = innerBaseY;
+        const ri = buildBowlRiceMesh(p.bowl, p.p, innerBaseY, false, group);
+
+        // ゴロゴロ黄金の栗（8粒：一部がご飯に埋まって体積を占有）
+        const kuriMat = new THREE.MeshStandardMaterial({ color: 0xE5B234, roughness: 0.36, envMapIntensity: 0.45 });
+        const skinTipMat = new THREE.MeshStandardMaterial({ color: 0x6E3B1D, roughness: 0.65 });
+        const sesameMat = new THREE.MeshStandardMaterial({ color: 0x1A1817, roughness: 0.5 });
+        registerXray(xrayMats, kuriMat, skinTipMat, sesameMat);
+
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + rng() * 0.4;
+          const u = i < 2 ? 0.18 + rng() * 0.2 : 0.42 + rng() * 0.38;
+          const r = u * ri.rEdge;
+          const x = Math.cos(a) * r, z = Math.sin(a) * r;
+          const y = ri.yEdge + getDomeProfile(u, ri.domeH, 0.78) + 0.12;
+          const kg = new THREE.Group();
+          const nut = new THREE.Mesh(new THREE.SphereGeometry(0.92, 14, 12), kuriMat);
+          nut.scale.set(1.08, 0.82, 0.95);
+          nut.castShadow = true;
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), skinTipMat);
+          cap.position.set(0, -0.35, 0.45);
+          kg.add(nut, cap);
+          kg.position.set(x, y, z);
+          kg.rotation.set((rng() - 0.5) * 0.7, rng() * Math.PI * 2, (rng() - 0.5) * 0.7);
+          group.add(kg);
+        }
+        for (let i = 0; i < 28; i++) {
+          const u = Math.sqrt(rng()) * 0.85, a = rng() * Math.PI * 2;
+          const r = u * ri.rEdge;
+          const sm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.26), sesameMat);
+          sm.position.set(Math.cos(a) * r, ri.yEdge + getDomeProfile(u, ri.domeH, 0.78) + 0.06, Math.sin(a) * r);
+          sm.rotation.y = rng() * Math.PI;
+          group.add(sm);
+        }
+        return ri;
+      }
+
+      function buildOkayuScene(p, group, xrayMats, rng) {
+        const innerBaseY = buildLatheBowl(p.bowl, group, xrayMats);
+        p.innerBaseY = innerBaseY;
+        const built = createBowlRiceGeometry(p.bowl, p.p, true, 0.04);
+        const okayuMat = new THREE.MeshStandardMaterial({
+          map: TEX.okayuRice.map,
+          bumpMap: TEX.okayuRice.bumpMap,
+          bumpScale: 0.16,
+          roughness: 0.16,
+          envMapIntensity: 0.75,
+          vertexColors: true,
+        });
+        const mesh = new THREE.Mesh(built.geo, okayuMat);
+        mesh.position.y = innerBaseY;
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        group.add(mesh);
+
+        // とろみ重湯の艶膜
+        const liquidMat = new THREE.MeshStandardMaterial({
+          color: 0xF5F2E8,
+          roughness: 0.06,
+          metalness: 0.04,
+          transparent: true,
+          opacity: 0.48,
+          envMapIntensity: 0.85,
+        });
+        const liqGeo = new THREE.CircleGeometry(built.rEdge * 0.99, 48);
+        liqGeo.rotateX(-Math.PI / 2);
+        const liq = new THREE.Mesh(liqGeo, liquidMat);
+        liq.position.y = innerBaseY + built.shape.yEdge + built.shape.domeH * 0.65;
+        group.add(liq);
+        registerXray(xrayMats, liquidMat);
+
+        // 中央の梅干し＋三つ葉
+        const umeMat = new THREE.MeshStandardMaterial({ color: 0xB82124, roughness: 0.22 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x3A8E40, roughness: 0.5, side: THREE.DoubleSide });
+        registerXray(xrayMats, umeMat, leafMat);
+        const ume = new THREE.Mesh(new THREE.SphereGeometry(1.1, 18, 14), umeMat);
+        ume.scale.set(1.0, 0.62, 1.0);
+        ume.position.set(0, innerBaseY + built.shape.yEdge + built.shape.domeH + 0.18, 0);
+        ume.castShadow = true;
+        group.add(ume);
+        for (let i = 0; i < 4; i++) {
+          const lf = new THREE.Mesh(new THREE.CircleGeometry(0.48, 6), leafMat);
+          lf.rotation.x = -Math.PI / 2;
+          lf.position.set(1.2 + (rng() - 0.5) * 1.4, innerBaseY + built.shape.yEdge + built.shape.domeH + 0.12, (rng() - 0.5) * 1.6);
+          group.add(lf);
+        }
+
+        return { peakY: innerBaseY + built.shape.yEdge + built.shape.domeH, width: built.shape.rEdge * 2 };
+      }
+
+      function buildOchazukeScene(p, group, xrayMats, rng) {
+        const innerBaseY = buildLatheBowl(p.bowl, group, xrayMats);
+        p.innerBaseY = innerBaseY;
+        const ri = buildBowlRiceMesh(p.bowl, p.p, innerBaseY, true, group);
+
+        // たっぷりの翡翠色・煎茶だし汁（ご飯の肩〜少し上まで張られる液面トリック！）
+        const teaY = Math.max(ri.yEdge + 0.55, innerBaseY + p.bowl.depth * 0.80);
+        const teaR = Math.max(0.5, getBowlInnerRadius(p.bowl, teaY - innerBaseY) - 0.04);
+        const teaMat = new THREE.MeshStandardMaterial({
+          color: 0x8BA64B,
+          roughness: 0.06,
+          metalness: 0.05,
+          transparent: true,
+          opacity: 0.62,
+          envMapIntensity: 0.85,
+          side: THREE.DoubleSide,
+        });
+        const teaGeo = new THREE.CylinderGeometry(teaR, Math.max(0.5, teaR * 0.86), Math.max(0.4, teaY - ri.yEdge + 0.35), 48);
+        const teaMesh = new THREE.Mesh(teaGeo, teaMat);
+        teaMesh.position.y = teaY - (teaY - ri.yEdge + 0.35) / 2;
+        group.add(teaMesh);
+        registerXray(xrayMats, teaMat);
+
+        // ほぐし焼き鮭・刻み海苔・ぶぶあられ・わさび
+        const salmonMat = new THREE.MeshStandardMaterial({ color: 0xEA7958, roughness: 0.5 });
+        const noriMat = new THREE.MeshStandardMaterial({ map: TEX.nori, roughness: 0.8, side: THREE.DoubleSide });
+        const arareMat = new THREE.MeshStandardMaterial({ color: 0xF2E5C4, roughness: 0.4 });
+        const wasabiMat = new THREE.MeshStandardMaterial({ color: 0x7BA944, roughness: 0.65 });
+        registerXray(xrayMats, salmonMat, noriMat, arareMat, wasabiMat);
+
+        const topSurfY = Math.max(teaY, ri.peakY) + 0.06;
+        for (let i = 0; i < 12; i++) {
+          const a = rng() * Math.PI * 2, r = rng() * 2.4;
+          const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48 + rng() * 0.2, 1), salmonMat);
+          s.scale.set(1.2, 0.55, 0.9);
+          s.position.set(Math.cos(a) * r, topSurfY + 0.1, Math.sin(a) * r);
+          group.add(s);
+        }
+        for (let i = 0; i < 16; i++) {
+          const a = rng() * Math.PI * 2, r = rng() * teaR * 0.72;
+          const n = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.22), noriMat);
+          n.position.set(Math.cos(a) * r, topSurfY + 0.24, Math.sin(a) * r);
+          n.rotation.y = rng() * Math.PI;
+          group.add(n);
+        }
+        for (let i = 0; i < 20; i++) {
+          const a = rng() * Math.PI * 2, r = (0.3 + rng() * 0.58) * teaR;
+          const ar = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), arareMat);
+          ar.position.set(Math.cos(a) * r, teaY + 0.04, Math.sin(a) * r);
+          group.add(ar);
+        }
+        const wb = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), wasabiMat);
+        wb.position.set(0.3, topSurfY + 0.32, 0.2);
+        group.add(wb);
+
+        return ri;
+      }
+
+      function buildZosuiScene(p, group, xrayMats, rng) {
+        const innerBaseY = buildLatheBowl(p.bowl, group, xrayMats);
+        p.innerBaseY = innerBaseY;
+        const built = createBowlRiceGeometry(p.bowl, p.p, true, 0.05);
+        const riceMat = new THREE.MeshStandardMaterial({
+          map: TEX.dashiRice.map,
+          bumpMap: TEX.dashiRice.bumpMap,
+          bumpScale: 0.22,
+          roughness: 0.22,
+          vertexColors: true,
+        });
+        const riceMesh = new THREE.Mesh(built.geo, riceMat);
+        riceMesh.position.y = innerBaseY;
+        riceMesh.castShadow = true; riceMesh.receiveShadow = true;
+        group.add(riceMesh);
+
+        // 黄金だし＋ふわとろ溶き卵層が表面をすっぽり覆う
+        const eggSurfY = innerBaseY + built.shape.yEdge + built.shape.domeH + 0.12;
+        const eggMat = new THREE.MeshStandardMaterial({ map: TEX.eggSwirl, roughness: 0.20, envMapIntensity: 0.65 });
+        const eggGeo = createEllipticDomeGeometry(built.rEdge * 0.98, built.rEdge * 0.98, 0.55, 0.65, 0.10, 0);
+        const eggMesh = new THREE.Mesh(eggGeo, eggMat);
+        eggMesh.position.y = innerBaseY + built.shape.yEdge + built.shape.domeH * 0.62;
+        group.add(eggMesh);
+        registerXray(xrayMats, eggMat);
+
+        // しいたけ薄切り＆青ねぎ小口切り
+        const shiiMat = new THREE.MeshStandardMaterial({ color: 0x5B3A24, roughness: 0.45 });
+        const negiMat = new THREE.MeshStandardMaterial({ color: 0x3D8F3B, roughness: 0.55 });
+        registerXray(xrayMats, shiiMat, negiMat);
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + 0.5;
+          const sh = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.24, 0.85), shiiMat);
+          sh.position.set(Math.cos(a) * 2.5, eggSurfY + 0.25, Math.sin(a) * 2.5);
+          sh.rotation.y = rng() * Math.PI;
+          group.add(sh);
+        }
+        for (let i = 0; i < 22; i++) {
+          const a = rng() * Math.PI * 2, r = rng() * built.rEdge * 0.78;
+          const ng = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.07, 5, 10), negiMat);
+          ng.position.set(Math.cos(a) * r, eggSurfY + 0.30, Math.sin(a) * r);
+          ng.rotation.x = Math.PI / 2;
+          group.add(ng);
+        }
+
+        return { peakY: innerBaseY + built.shape.yEdge + built.shape.domeH, width: built.shape.rEdge * 2 };
+      }
+
+      function buildBibimbapScene(p, group, xrayMats, rng) {
+        const innerBaseY = buildLatheBowl(p.bowl, group, xrayMats);
+        p.innerBaseY = innerBaseY;
+        const ri = buildBowlRiceMesh(p.bowl, p.p, innerBaseY, true, group);
+
+        // 5色ナムル（ほうれん草・もやし・人参・ぜんまい・牛そぼろ）を放射状に敷き詰める
+        const namulDefs = [
+          { color: 0x2F7835, count: 16 }, // ほうれん草
+          { color: 0xEFE6C8, count: 16 }, // もやし
+          { color: 0xE66424, count: 16 }, // 人参
+          { color: 0x5A3F2B, count: 14 }, // ぜんまい
+          { color: 0x6B3A22, count: 16 }, // 牛そぼろ
+        ];
+        const segAng = (Math.PI * 2) / namulDefs.length;
+        namulDefs.forEach((nd, idx) => {
+          const mat = new THREE.MeshStandardMaterial({ color: nd.color, roughness: 0.45 });
+          registerXray(xrayMats, mat);
+          const a0 = idx * segAng;
+          for (let i = 0; i < nd.count; i++) {
+            const a = a0 + 0.1 + rng() * (segAng - 0.2);
+            const u = 0.25 + rng() * 0.66;
+            const r = u * ri.rEdge;
+            const y = ri.yEdge + getDomeProfile(u, ri.domeH, 0.78) + 0.28 + rng() * 0.25;
+            const geo = idx === 4 ? new THREE.DodecahedronGeometry(0.46, 0) : new THREE.BoxGeometry(1.75, 0.22, 0.36);
+            const m = new THREE.Mesh(geo, mat);
+            m.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+            m.rotation.set((rng() - 0.5) * 0.4, -a + (rng() - 0.5) * 0.4, (rng() - 0.5) * 0.3);
+            m.castShadow = true;
+            group.add(m);
+          }
+        });
+
+        // 中央の艶やか生卵黄＋コチュジャン
+        const yolkMat = new THREE.MeshStandardMaterial({ color: 0xF59B14, roughness: 0.08, envMapIntensity: 0.85 });
+        const gochuMat = new THREE.MeshStandardMaterial({ color: 0xB81C18, roughness: 0.22 });
+        registerXray(xrayMats, yolkMat, gochuMat);
+        const yolk = new THREE.Mesh(new THREE.SphereGeometry(1.35, 22, 16), yolkMat);
+        yolk.scale.set(1.0, 0.55, 1.0);
+        yolk.position.set(0, ri.peakY + 0.55, 0);
+        yolk.castShadow = true;
+        group.add(yolk);
+
+        const gochu = new THREE.Mesh(new THREE.SphereGeometry(0.85, 14, 12), gochuMat);
+        gochu.scale.set(1.2, 0.48, 0.9);
+        gochu.position.set(1.75, ri.peakY + 0.50, 0.65);
+        group.add(gochu);
+
+        return ri;
+      }
+
+      function buildPaellaScene(p, group, xrayMats, rng) {
+        // 浅いワイド黒鉄パエリアパン＋赤い両手ループハンドル
+        const panMat = new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.42, metalness: 0.58, envMapIntensity: 0.65 });
+        const handleMat = new THREE.MeshStandardMaterial({ color: 0xB82820, roughness: 0.32, metalness: 0.25 });
+        registerXray(xrayMats, panMat, handleMat);
+
+        const pts = [
+          new THREE.Vector2(0, 0.0),
+          new THREE.Vector2(p.panR * 0.94, 0.0),
+          new THREE.Vector2(p.panR + 0.55, 2.55),
+          new THREE.Vector2(p.panR + 0.72, 2.65),
+          new THREE.Vector2(p.panR + 0.32, 2.68),
+          new THREE.Vector2(p.panR * 0.95, p.baseY),
+          new THREE.Vector2(0, p.baseY),
+        ];
+        const panGeo = new THREE.LatheGeometry(pts, 64);
+        const pan = new THREE.Mesh(panGeo, panMat);
+        pan.position.y = 0.02;
+        pan.castShadow = true; pan.receiveShadow = true;
+        group.add(pan);
+
+        for (const side of [-1, 1]) {
+          const loop = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.24, 10, 24, Math.PI), handleMat);
+          loop.rotation.x = Math.PI / 2;
+          loop.rotation.z = side === 1 ? -Math.PI / 2 : Math.PI / 2;
+          loop.position.set(side * (p.panR + 0.45), 2.35, 0);
+          loop.castShadow = true;
+          group.add(loop);
+        }
+
+        // 黄金サフランライス薄層（厳密円柱体積）
+        const riceGeo = createPaellaRiceGeometry(p.riceR, p.riceH, 0.045);
+        const riceMat = new THREE.MeshStandardMaterial({
+          map: TEX.saffronRice.map,
+          bumpMap: TEX.saffronRice.bumpMap,
+          bumpScale: 0.34,
+          roughnessMap: TEX.saffronRice.roughnessMap,
+          roughness: 0.38,
+          vertexColors: true,
+        });
+        const riceMesh = new THREE.Mesh(riceGeo, riceMat);
+        riceMesh.position.y = p.baseY;
+        riceMesh.castShadow = true; riceMesh.receiveShadow = true;
+        group.add(riceMesh);
+        addSurfaceRiceGrains(group, {
+          count: 420, baseColor: 0xEAB832, tintRange: 0.14, seed: Math.round(p.riceH * 2500),
+          samplePosFn: (r2) => {
+            const u = Math.sqrt(r2()) * 0.94, a = r2() * Math.PI * 2;
+            return { x: p.riceR * u * Math.cos(a), y: p.baseY + p.riceH + 0.015, z: p.riceR * u * Math.sin(a) };
+          },
+        });
+
+        // 豪華海鮮トッピング（有頭エビ4尾・ムール貝5個・赤パプリカ・レモン2切れ）
+        const prawnMat = new THREE.MeshStandardMaterial({ color: 0xE85A2A, roughness: 0.25, envMapIntensity: 0.5 });
+        const musselMat = new THREE.MeshStandardMaterial({ color: 0x1E2330, roughness: 0.22, metalness: 0.18 });
+        const musselMeatMat = new THREE.MeshStandardMaterial({ color: 0xEB8D38, roughness: 0.35 });
+        const pepperMat = new THREE.MeshStandardMaterial({ color: 0xD12824, roughness: 0.30 });
+        const lemonMat = new THREE.MeshStandardMaterial({ color: 0xF5D93B, roughness: 0.35 });
+        registerXray(xrayMats, prawnMat, musselMat, musselMeatMat, pepperMat, lemonMat);
+
+        const topY = p.baseY + p.riceH;
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + 0.4;
+          const pr = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.48, 10, 18, Math.PI * 1.25), prawnMat);
+          pr.rotation.x = Math.PI / 2;
+          pr.rotation.z = a;
+          pr.position.set(Math.cos(a) * 4.5, topY + 0.46, Math.sin(a) * 4.5);
+          pr.castShadow = true;
+          group.add(pr);
+        }
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 + 0.9;
+          const mg = new THREE.Group();
+          const shell = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 10), musselMat);
+          shell.scale.set(1.6, 0.42, 0.85);
+          const meat = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 8), musselMeatMat);
+          meat.scale.set(1.2, 0.5, 0.75);
+          meat.position.y = 0.22;
+          mg.add(shell, meat);
+          mg.position.set(Math.cos(a) * 6.8, topY + 0.52, Math.sin(a) * 6.8);
+          mg.rotation.set(0.35, -a, 0.2);
+          mg.castShadow = true;
+          group.add(mg);
+        }
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const pp = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 0.65), pepperMat);
+          pp.position.set(Math.cos(a) * 3.8, topY + 0.18, Math.sin(a) * 3.8);
+          pp.rotation.y = -a + 0.3;
+          group.add(pp);
+        }
+        for (let i = 0; i < 2; i++) {
+          const lm = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.75, 18, 1, false, 0, Math.PI), lemonMat);
+          lm.position.set(i === 0 ? -1.4 : 1.4, topY + 0.55, i === 0 ? -1.2 : 1.2);
+          lm.rotation.set(0.55, i * Math.PI + 0.4, 0.2);
+          lm.castShadow = true;
+          group.add(lm);
+        }
+
+        return { peakY: topY, width: p.riceR * 2 };
+      }
+
+      function buildSoupCurryScene(p, group, xrayMats, rng) {
+        // 左側：ターメリックライス別皿
+        const rPlateMat = new THREE.MeshStandardMaterial({ color: 0x586A7A, roughness: 0.34, envMapIntensity: 0.42 });
+        const rPlate = createPlateMesh(p.rPlateRx, p.rPlateRz, 1.45, rPlateMat, 48, 0x1E2F42);
+        rPlate.position.set(p.riceOffsetX, 0.015, 0);
+        group.add(rPlate);
+        registerXray(xrayMats, rPlateMat);
+        if (rPlate.userData.rimMat) registerXray(xrayMats, rPlate.userData.rimMat);
+
+        const riceGeo = createEllipticDomeGeometry(p.riceRx, p.riceRz, p.riceH, 0.70, 0.08, 0);
+        const riceMat = new THREE.MeshStandardMaterial({
+          map: TEX.saffronRice.map,
+          bumpMap: TEX.saffronRice.bumpMap,
+          bumpScale: 0.34,
+          roughnessMap: TEX.saffronRice.roughnessMap,
+          roughness: 0.36,
+          vertexColors: true,
+        });
+        const riceMesh = new THREE.Mesh(riceGeo, riceMat);
+        riceMesh.position.set(p.riceOffsetX, p.baseY, 0);
+        riceMesh.castShadow = true; riceMesh.receiveShadow = true;
+        group.add(riceMesh);
+        addSurfaceRiceGrains(group, {
+          count: 340, baseColor: 0xF0C33E, tintRange: 0.12, seed: Math.round(p.riceH * 1900),
+          samplePosFn: (r2) => {
+            const u = Math.sqrt(r2()) * 0.95, a = r2() * Math.PI * 2;
+            return { x: p.riceOffsetX + p.riceRx * u * Math.cos(a), y: p.baseY + getDomeProfile(u, p.riceH, 0.70), z: p.riceRz * u * Math.sin(a) };
+          },
+        });
+
+        // ライス添えのくし切りレモン
+        const lemonMat = new THREE.MeshStandardMaterial({ color: 0xF5D93B, roughness: 0.35 });
+        registerXray(xrayMats, lemonMat);
+        const lemon = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.6, 16, 1, false, 0, Math.PI), lemonMat);
+        lemon.position.set(p.riceOffsetX - p.riceRx * 0.88, p.baseY + 0.55, 3.2);
+        lemon.rotation.set(0.45, 0.7, 0.2);
+        group.add(lemon);
+
+        // 右側：大迫力スープカレーボウル（視覚的錯覚を生む別器）
+        const soupBowl = { diameter: 14.4, depth: 6.2, baseRadius: 3.4, footRadius: 3.6, footHeight: 0.7, wallThickness: 0.48, curvePower: 0.52, style: 'donburi_plain' };
+        const soupGrp = new THREE.Group();
+        const sInnerY = buildLatheBowl(soupBowl, soupGrp, xrayMats);
+        const soupY = sInnerY + soupBowl.depth * 0.78;
+        const soupR = getBowlInnerRadius(soupBowl, soupBowl.depth * 0.78) - 0.05;
+        const soupMat = new THREE.MeshStandardMaterial({ color: 0x7A3214, roughness: 0.10, metalness: 0.06, envMapIntensity: 0.8 });
+        const soupDisk = new THREE.Mesh(new THREE.CylinderGeometry(soupR, soupR * 0.85, 3.4, 48), soupMat);
+        soupDisk.position.y = soupY - 1.7;
+        soupGrp.add(soupDisk);
+        registerXray(xrayMats, soupMat);
+
+        // 素揚げ野菜＆チキンレッグ
+        const chickenMat = new THREE.MeshStandardMaterial({ color: 0x9C4E22, roughness: 0.45 });
+        const eggplantMat = new THREE.MeshStandardMaterial({ color: 0x3D1E4D, roughness: 0.25 });
+        const pumpkinMat = new THREE.MeshStandardMaterial({ color: 0xE69524, roughness: 0.55 });
+        const pepperMat = new THREE.MeshStandardMaterial({ color: 0x2F7D34, roughness: 0.32 });
+        const eggWhiteMat = new THREE.MeshStandardMaterial({ color: 0xFAF7F0, roughness: 0.35 });
+        const eggYolkMat = new THREE.MeshStandardMaterial({ color: 0xF5A81B, roughness: 0.35 });
+        registerXray(xrayMats, chickenMat, eggplantMat, pumpkinMat, pepperMat, eggWhiteMat, eggYolkMat);
+
+        const leg = new THREE.Mesh(new THREE.SphereGeometry(2.1, 16, 12), chickenMat);
+        leg.scale.set(1.5, 0.85, 0.95);
+        leg.position.set(-1.2, soupY + 0.35, -0.8);
+        leg.rotation.y = 0.4; leg.castShadow = true;
+        soupGrp.add(leg);
+
+        const nasu = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 3.4, 12), eggplantMat);
+        nasu.rotation.set(0.2, 0.3, Math.PI / 2 - 0.35);
+        nasu.position.set(2.4, soupY + 0.45, -1.8);
+        soupGrp.add(nasu);
+
+        const kabo = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.85, 1.6), pumpkinMat);
+        kabo.position.set(2.2, soupY + 0.35, 2.2);
+        kabo.rotation.set(0.25, -0.5, 0.2);
+        soupGrp.add(kabo);
+
+        const peem = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.75, 1.4), pepperMat);
+        peem.position.set(-2.5, soupY + 0.40, 2.5);
+        peem.rotation.set(-0.2, 0.6, 0.15);
+        soupGrp.add(peem);
+
+        const halfEgg = new THREE.Mesh(new THREE.SphereGeometry(1.25, 16, 12), eggWhiteMat);
+        halfEgg.scale.set(1.15, 0.48, 0.92);
+        halfEgg.position.set(-0.2, soupY + 0.25, 3.2);
+        const yk = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), eggYolkMat);
+        yk.scale.set(1.0, 0.55, 1.0);
+        yk.position.set(-0.2, soupY + 0.62, 3.2);
+        soupGrp.add(halfEgg, yk);
+
+        soupGrp.position.set(p.soupOffsetX, 0, 0);
+        group.add(soupGrp);
+
+        return { peakY: p.baseY + p.riceH, width: p.riceRx * 2 };
+      }
+
+      function buildDoriaScene(p, group, xrayMats, rng) {
+        // 白磁オーバル耐熱グラタン皿（単一密閉閉曲面：内壁・底面の法線完全保証で床透けゼロ）
+        const dishMat = new THREE.MeshStandardMaterial({
+          color: 0xECE5D8,
+          roughness: 0.24,
+          metalness: 0.02,
+          envMapIntensity: 0.48,
+          vertexColors: true,
+        });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0x8C4A28, roughness: 0.32, envMapIntensity: 0.42 });
+        registerXray(xrayMats, dishMat, rimMat);
+
+        const dishGeo = createOvalGratinDishGeometry(p.dishRx, p.dishRz, p.riceRx + 0.06, p.riceRz + 0.06, p.dishH, p.baseY, 72);
+        const dishMesh = new THREE.Mesh(dishGeo, dishMat);
+        dishMesh.castShadow = true;
+        dishMesh.receiveShadow = true;
+        group.add(dishMesh);
+
+        // オーバル縁の焼き色ライン（器の厚みをくっきり見せる）
+        const rimRx = (p.dishRx + p.riceRx + 0.06) * 0.5;
+        const rimRz = (p.dishRz + p.riceRz + 0.06) * 0.5;
+        const rimGeo = new THREE.TorusGeometry(1.0, 0.022, 8, 72);
+        rimGeo.rotateX(Math.PI / 2);
+        rimGeo.scale(rimRx, 2.4, rimRz);
+        const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+        rimMesh.position.y = p.dishH + 0.065;
+        group.add(rimMesh);
+
+        // 丸みのある両耳グラタンハンドル
+        for (const side of [-1, 1]) {
+          const ear = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 0.52, 20), rimMat);
+          ear.scale.set(0.85, 1, 1.85);
+          ear.position.set(side * (p.dishRx + 0.45), p.dishH - 0.36, 0);
+          ear.castShadow = true;
+          ear.receiveShadow = true;
+          group.add(ear);
+        }
+
+        // 下層：バターライス（厳密オーバル柱体積）
+        const riceGeo = createDoriaRiceGeometry(p.riceRx, p.riceRz, p.riceH);
+        const riceMat = new THREE.MeshStandardMaterial({
+          map: TEX.butterRice.map,
+          bumpMap: TEX.butterRice.bumpMap,
+          bumpScale: 0.30,
+          roughnessMap: TEX.butterRice.roughnessMap,
+          roughness: 0.36,
+          vertexColors: true,
+        });
+        const riceMesh = new THREE.Mesh(riceGeo, riceMat);
+        riceMesh.position.y = p.baseY;
+        riceMesh.castShadow = true; riceMesh.receiveShadow = true;
+        group.add(riceMesh);
+        addSurfaceRiceGrains(group, {
+          count: 220, baseColor: 0xF2E2AD, seed: Math.round(p.riceH * 2100),
+          samplePosFn: (r2) => {
+            const u = Math.sqrt(r2()) * 0.94, a = r2() * Math.PI * 2;
+            return { x: p.riceRx * u * Math.cos(a), y: p.baseY + p.riceH + 0.015, z: p.riceRz * u * Math.sin(a) };
+          },
+        });
+
+        // 上層：ベシャメルソース＆こんがり焼きチーズ膜（ライスを100%完全封印！）
+        const crustH = 0.85;
+        const crustGeo = createDoriaRiceGeometry(p.riceRx + 0.04, p.riceRz + 0.04, crustH);
+        const cpos = crustGeo.attributes.position;
+        for (let i = 0; i < cpos.count; i++) {
+          if (cpos.getY(i) > crustH * 0.5) {
+            const vx = cpos.getX(i), vz = cpos.getZ(i);
+            cpos.setY(i, crustH + Math.sin(vx * 0.9 + vz * 1.1) * 0.12 + Math.cos(vx * 1.8 - vz * 1.5) * 0.07);
+          }
+        }
+        crustGeo.computeVertexNormals();
+        const crustMat = new THREE.MeshStandardMaterial({ map: TEX.cheeseCrust, roughness: 0.28, envMapIntensity: 0.50 });
+        const crust = new THREE.Mesh(crustGeo, crustMat);
+        crust.position.y = p.baseY + p.riceH + 0.02;
+        crust.castShadow = true; crust.receiveShadow = true;
+        group.add(crust);
+        registerXray(xrayMats, crustMat);
+
+        // パセリ散らし
+        const parsMat = new THREE.MeshStandardMaterial({ color: 0x2F7D32, roughness: 0.8 });
+        registerXray(xrayMats, parsMat);
+        for (let i = 0; i < 12; i++) {
+          const pm = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), parsMat);
+          pm.position.set((rng() - 0.5) * 5.2, p.baseY + p.riceH + crustH + 0.14, (rng() - 0.5) * 3.2);
+          group.add(pm);
+        }
+
+        return { peakY: p.baseY + p.riceH, width: p.riceRx * 2 };
+      }
+
       // ==================== 予想ゴースト & 3D寸法ガイド ====================
       function buildGuessGhost(q, guessGrams) {
         disposeGroup(guessGhostGroup);
@@ -3388,24 +5428,31 @@
           depthTest: isOver,
           side: THREE.DoubleSide,
         });
-        const fillMesh = new THREE.Mesh(built.geo, fillMat);
-        fillMesh.position.copy(built.pos);
-        fillMesh.renderOrder = isOver ? 5 : 9;
-        guessGhostGroup.add(fillMesh);
-
-        const edgeGeo = new THREE.EdgesGeometry(built.geo, 16);
         const edgeMat = new THREE.LineBasicMaterial({
           color: shellColor,
           transparent: true,
           opacity: isOver ? 0.78 : 0.72,
           depthTest: isOver,
         });
-        const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
-        edgeLines.position.copy(built.pos);
-        edgeLines.renderOrder = isOver ? 6 : 10;
-        guessGhostGroup.add(edgeLines);
+
+        const items = built.parts ? built.parts : [{ geo: built.geo, pos: built.pos, rotY: 0 }];
+        items.forEach(item => {
+          const fillMesh = new THREE.Mesh(item.geo, fillMat);
+          fillMesh.position.copy(item.pos);
+          if (item.rotY) fillMesh.rotation.y = item.rotY;
+          fillMesh.renderOrder = isOver ? 5 : 9;
+          guessGhostGroup.add(fillMesh);
+
+          const edgeGeo = new THREE.EdgesGeometry(item.geo, 16);
+          const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+          edgeLines.position.copy(item.pos);
+          if (item.rotY) edgeLines.rotation.y = item.rotY;
+          edgeLines.renderOrder = isOver ? 6 : 10;
+          guessGhostGroup.add(edgeLines);
+        });
 
         scene.add(guessGhostGroup);
+        markSceneDirty();
       }
 
       function createTextSprite(text, bgColor = 'rgba(35,59,89,0.92)', fgColor = '#FFFFFF') {
@@ -3449,6 +5496,8 @@
 
       function buildDimensionGuides(q) {
         disposeGroup(dimensionGroup);
+        disposableTextures.forEach(t => t.dispose());
+        disposableTextures = [];
         dimensionGroup = new THREE.Group();
 
         const p = q.params;
@@ -3497,6 +5546,7 @@
 
         dimensionGroup.visible = gameState.xrayOn;
         scene.add(dimensionGroup);
+        markSceneDirty();
       }
 
       // ==================== スムーズ透視アニメーション ====================
@@ -3514,6 +5564,7 @@
           }
           mat.needsUpdate = true;
         });
+        markSceneDirty();
       }
 
       function setXrayMode(enabled, instant = false) {
@@ -3523,6 +5574,7 @@
           applyXrayOpacity(xrayProgress);
         }
         if (dimensionGroup) dimensionGroup.visible = enabled;
+        markSceneDirty();
       }
 
       // ==================== カメラ操作 & プリセット ====================
@@ -3531,11 +5583,13 @@
         let prevX = 0, prevY = 0;
         const pointers = new Map();
         let prevPinchDist = 0;
+        let lastTapTime = 0;
 
         dom.addEventListener('pointerdown', e => {
           dom.setPointerCapture(e.pointerId);
           pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           camState.animating = false;
+          markSceneDirty();
           if (pointers.size === 1) {
             isDragging = true;
             prevX = e.clientX; prevY = e.clientY;
@@ -3552,6 +5606,11 @@
           if (pointers.size === 1 && isDragging) {
             const dx = e.clientX - prevX;
             const dy = e.clientY - prevY;
+            if (!hasUserRotated && Math.hypot(dx, dy) > 4) {
+              hasUserRotated = true;
+              const guide = document.getElementById('canvas-guide');
+              if (guide && gameState.phase === 'guess') guide.classList.add('opacity-0');
+            }
             prevX = e.clientX; prevY = e.clientY;
             const speed = 0.0075;
             camState.theta -= dx * speed;
@@ -3563,11 +5622,13 @@
               camState.velPhi = 0;
             }
             clampCameraAngles();
+            markSceneDirty();
           } else if (pointers.size === 2) {
             const pts = Array.from(pointers.values());
             const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
             if (prevPinchDist > 0) {
               camState.radius = Math.max(15, Math.min(82, camState.radius + (prevPinchDist - dist) * 0.08));
+              markSceneDirty();
             }
             prevPinchDist = dist;
           }
@@ -3586,10 +5647,29 @@
         dom.addEventListener('pointerup', onUp);
         dom.addEventListener('pointercancel', onUp);
 
+        // ダブルクリック / ダブルタップで視点リセット
+        dom.addEventListener('dblclick', () => {
+          applyCameraPreset(camState.topLocked ? 'top' : 'iso', false);
+          SoundFX.tick();
+        });
+        dom.addEventListener('touchend', e => {
+          if (e.touches.length === 0) {
+            const now = performance.now();
+            if (now - lastTapTime < 280) {
+              applyCameraPreset(camState.topLocked ? 'top' : 'iso', false);
+              SoundFX.tick();
+              lastTapTime = 0;
+            } else {
+              lastTapTime = now;
+            }
+          }
+        }, { passive: true });
+
         dom.addEventListener('wheel', e => {
           e.preventDefault();
           camState.animating = false;
           camState.radius = Math.max(15, Math.min(82, camState.radius + e.deltaY * 0.02));
+          markSceneDirty();
         }, { passive: false });
       }
 
@@ -3602,6 +5682,7 @@
       }
 
       function animateCameraTo(theta, phi, radius, targetY, duration = 600) {
+        markSceneDirty();
         if (REDUCED_MOTION) {
           camState.animating = false;
           camState.theta = theta; camState.phi = phi; camState.radius = radius; camState.targetY = targetY;
@@ -3651,6 +5732,7 @@
         if (instant) {
           camState.animating = false;
           camState.theta = theta; camState.phi = phi; camState.radius = radius; camState.targetY = targetY;
+          markSceneDirty();
         } else {
           animateCameraTo(theta, phi, radius, targetY, 480);
         }
@@ -3664,16 +5746,40 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
+        markSceneDirty();
       }
 
       let lastFrameTime = performance.now();
       function animate(now) {
         requestAnimationFrame(animate);
+        // タイトル・リザルト画面やバックグラウンドタブでは3D描画を完全停止（省電力）
+        if (document.hidden || gameState.phase === 'title' || gameState.phase === 'result') {
+          lastFrameTime = now;
+          return;
+        }
+
         const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        const xrayMoving = Math.abs(xrayProgress - xrayTarget) > 0.002;
+        const camMoving = camState.animating || Math.abs(camState.velTheta) > 0 || Math.abs(camState.velPhi) > 0;
+        const steamActive = Boolean(steamSystem && steamSystem.enabled && !perfState.eco && !REDUCED_MOTION && xrayTarget <= 0.5);
+
+        if (!xrayMoving && !camMoving && !sceneDirty) {
+          if (!steamActive) {
+            if (steamSystem && steamSystem.group.visible) {
+              steamSystem.group.visible = false;
+              renderer.render(scene, camera);
+            }
+            lastFrameTime = now;
+            return;
+          }
+          // 静止中の湯気アニメーションのみ約30fpsに間引いて省電力化
+          if (now - lastSteamRender < 33) return;
+          lastSteamRender = now;
+        }
         lastFrameTime = now;
 
         // スムーズX線遷移
-        if (Math.abs(xrayProgress - xrayTarget) > 0.002) {
+        if (xrayMoving) {
           const step = dt * 2.4;
           if (xrayProgress < xrayTarget) xrayProgress = Math.min(xrayTarget, xrayProgress + step);
           else xrayProgress = Math.max(xrayTarget, xrayProgress - step);
@@ -3689,7 +5795,7 @@
           camState.radius = camState.from.radius + (camState.to.radius - camState.from.radius) * ease;
           camState.targetY = camState.from.targetY + (camState.to.targetY - camState.from.targetY) * ease;
           if (t >= 1) camState.animating = false;
-        } else {
+        } else if (camMoving) {
           camState.theta += camState.velTheta;
           camState.phi += camState.velPhi;
           camState.velTheta *= 0.88;
@@ -3705,8 +5811,12 @@
         camera.position.set(x, y, z);
         camera.lookAt(0, camState.targetY, 0);
 
-        if (steamSystem) steamSystem.update(dt);
+        if (steamSystem) {
+          if (perfState.eco) steamSystem.group.visible = false;
+          else steamSystem.update(dt);
+        }
         renderer.render(scene, camera);
+        sceneDirty = false;
       }
 
       // ==================== 問題生成 & ゲーム状態 ====================
@@ -3741,9 +5851,12 @@
         let hintText = '';
 
         if (dishId === 'white_standard' || dishId === 'white_small' || dishId === 'white_donburi' ||
-            dishId === 'white_cafe' || dishId === 'gyudon' || dishId === 'katsudon') {
-          const isDon = dishId === 'gyudon' || dishId === 'katsudon';
+            dishId === 'white_cafe' || dishId === 'gyudon' || dishId === 'katsudon' ||
+            dishId === 'taimeshi' || dishId === 'kurigohan' || dishId === 'okayu' ||
+            dishId === 'ochazuke' || dishId === 'zosui' || dishId === 'bibimbap') {
+          const isDon = !['white_standard', 'white_small', 'white_donburi', 'white_cafe', 'kurigohan'].includes(dishId);
           let bowl;
+          let displacedVol = 0;
           if (dishId === 'white_standard') {
             bowl = { diameter: 11.6 + (rng() - 0.5) * 0.7, depth: 5.2, baseRadius: 2.0, footRadius: 2.2, footHeight: 0.9, wallThickness: 0.35, curvePower: 0.65, style: 'standard' };
           } else if (dishId === 'white_small') {
@@ -3752,14 +5865,37 @@
             bowl = { diameter: 14.4 + (rng() - 0.5) * 0.8, depth: 6.6, baseRadius: 2.6, footRadius: 2.9, footHeight: 1.1, wallThickness: 0.44, curvePower: 0.66, style: 'donburi_plain' };
           } else if (dishId === 'white_cafe') {
             bowl = { diameter: 12.4 + (rng() - 0.5) * 0.7, depth: 6.0, baseRadius: 3.0, footRadius: 3.2, footHeight: 0.5, wallThickness: 0.42, curvePower: 0.55, style: 'cafe' };
+          } else if (dishId === 'taimeshi') {
+            bowl = { diameter: 14.2 + (rng() - 0.5) * 0.6, depth: 6.4, baseRadius: 3.2, footRadius: 3.4, footHeight: 0.35, bottomThick: 0.75, wallThickness: 0.65, curvePower: 0.56, style: 'donabe' };
+          } else if (dishId === 'kurigohan') {
+            bowl = { diameter: 11.8 + (rng() - 0.5) * 0.6, depth: 5.4, baseRadius: 2.1, footRadius: 2.3, footHeight: 0.85, wallThickness: 0.38, curvePower: 0.64, style: 'kurigohan' };
+            displacedVol = 18.0; // 埋まった栗8粒分の体積を除外
+          } else if (dishId === 'okayu') {
+            bowl = { diameter: 13.2 + (rng() - 0.5) * 0.6, depth: 6.2, baseRadius: 2.6, footRadius: 2.8, footHeight: 0.8, wallThickness: 0.42, curvePower: 0.60, style: 'okayu' };
+          } else if (dishId === 'ochazuke') {
+            bowl = { diameter: 12.2 + (rng() - 0.5) * 0.6, depth: 5.8, baseRadius: 2.2, footRadius: 2.4, footHeight: 0.9, wallThickness: 0.38, curvePower: 0.62, style: 'ochazuke' };
+          } else if (dishId === 'zosui') {
+            bowl = { diameter: 14.8 + (rng() - 0.5) * 0.6, depth: 6.2, baseRadius: 3.8, footRadius: 4.0, footHeight: 0.35, bottomThick: 0.75, wallThickness: 0.65, curvePower: 0.52, style: 'donabe' };
+          } else if (dishId === 'bibimbap') {
+            bowl = { diameter: 14.0 + (rng() - 0.5) * 0.6, depth: 6.8, baseRadius: 3.5, footRadius: 3.7, footHeight: 0.25, bottomThick: 1.35, wallThickness: 0.95, curvePower: 0.58, style: 'stonepot' };
           } else {
             bowl = { diameter: 14.6 + (rng() - 0.5) * 0.8, depth: 6.6 + (rng() - 0.5) * 0.5, baseRadius: 2.7, footRadius: 3.0, footHeight: 1.1, wallThickness: 0.45, curvePower: 0.66, style: dishId };
           }
-          const p = solveBinarySearch(val => calcBowlRiceVolume(bowl, val, isDon) * dish.density, targetG, 0.12, 1.65);
-          volume = calcBowlRiceVolume(bowl, p, isDon);
+          const p = solveBinarySearch(val => Math.max(1, calcBowlRiceVolume(bowl, val, isDon) - displacedVol) * dish.density, targetG, 0.12, 1.65);
+          volume = Math.max(1, calcBowlRiceVolume(bowl, p, isDon) - displacedVol);
           actualGrams = Math.round(volume * dish.density);
-          params = { bowl, p, innerBaseY: bowl.footHeight + 0.45, defaultRadius: isDon || dishId === 'white_donburi' ? 35 : 30, defaultY: bowl.depth * 0.56 };
-          hintText = `器の口径 ${bowl.diameter.toFixed(1)}cm × 内寸深さ ${bowl.depth.toFixed(1)}cm`;
+          const isBig = bowl.diameter >= 13.8;
+          params = {
+            bowl, p, displacedVol,
+            innerBaseY: bowl.footHeight + (bowl.bottomThick || 0.45),
+            defaultRadius: isBig ? 36 : 30,
+            defaultY: bowl.depth * 0.58,
+          };
+          hintText = dishId === 'bibimbap'
+            ? `石焼鍋 内径 ${bowl.diameter.toFixed(1)}cm（壁厚約1cm・底厚1.4cm）`
+            : (dishId === 'kurigohan'
+              ? `茶碗 口径 ${bowl.diameter.toFixed(1)}cm（栗8粒 約18cm³分を除く）`
+              : `器の口径 ${bowl.diameter.toFixed(1)}cm × 内寸深さ ${bowl.depth.toFixed(1)}cm`);
         } else if (dishId === 'white_plate') {
           const plateRx = 11.5, plateRz = 11.5, baseY = 0.52;
           const scale = solveBinarySearch(s => {
@@ -3824,6 +5960,88 @@
           const riceOffsetX = -boxW / 2 + wallT + riceW / 2 + 0.1;
           params = { boxW, boxD, boxH, wallT, baseY, riceW, riceD, riceH, riceOffsetX, defaultRadius: 44, defaultY: 2.3 };
           hintText = `弁当箱 ${boxW.toFixed(1)}×${boxD.toFixed(1)}cm（ご飯枠 ${riceW}×${riceD}cm）`;
+        } else if (dishId === 'tenshinhan') {
+          const plateRx = 11.4, plateRz = 11.4, baseY = 0.52;
+          const scale = solveBinarySearch(s => {
+            const d = getPlateRiceDims(dishId, s);
+            return calcEllipticDomeVolume(d.rx, d.rz, d.h, d.power, d.taper) * dish.density;
+          }, targetG, 0.45, 2.0);
+          const dims = getPlateRiceDims(dishId, scale);
+          volume = calcEllipticDomeVolume(dims.rx, dims.rz, dims.h, dims.power, dims.taper);
+          actualGrams = Math.round(volume * dish.density);
+          params = { plateRx, plateRz, riceRx: dims.rx, riceRz: dims.rz, riceH: dims.h, riceOffsetX: 0, baseY, defaultRadius: 38, defaultY: 2.4 };
+          hintText = `中華深皿 直径 ${(plateRx * 2).toFixed(0)}cm（かに玉・餡の下の白米のみ）`;
+        } else if (dishId === 'onigiri') {
+          const baseY = 0.79;
+          const s = solveBinarySearch(v => 2 * calcOnigiriArea(3.45 * v) * (3.0 * v) * dish.density, targetG, 0.4, 2.0);
+          const rTri = 3.45 * s, thick = 3.0 * s;
+          volume = 2 * calcOnigiriArea(rTri) * thick;
+          actualGrams = Math.round(volume * dish.density);
+          const slots = [
+            { x: -4.7, z: -0.9, rotY: 0.16 },
+            { x:  3.9, z:  1.0, rotY: -0.18 },
+          ];
+          params = { baseY, rTri, thick, slots, riceOffsetX: -0.4, defaultRadius: 43, defaultY: 2.8 };
+          hintText = `おにぎり2個合計（1個幅 約${(rTri * 2.16).toFixed(1)}cm × 厚み ${thick.toFixed(1)}cm）`;
+        } else if (dishId === 'sushi') {
+          const baseY = 1.62;
+          const s = solveBinarySearch(v => 6 * calcEllipticDomeVolume(2.45 * v, 1.32 * v, 1.85 * v, 0.52, 0) * dish.density, targetG, 0.45, 1.9);
+          const shariRx = 2.45 * s, shariRz = 1.32 * s, shariH = 1.85 * s;
+          volume = 6 * calcEllipticDomeVolume(shariRx, shariRz, shariH, 0.52, 0);
+          actualGrams = Math.round(volume * dish.density);
+          const slots = [
+            { x: -11.6, z: -3.25, rotY: 0.08 },
+            { x:  -1.8, z: -3.25, rotY: 0.06 },
+            { x:   8.0, z: -3.25, rotY: 0.08 },
+            { x: -11.6, z:  3.25, rotY: 0.08 },
+            { x:  -1.8, z:  3.25, rotY: 0.06 },
+            { x:   8.0, z:  3.25, rotY: 0.08 },
+          ];
+          params = { baseY, shariRx, shariRz, shariH, slots, riceOffsetX: -1.8, defaultRadius: 56, defaultY: 2.3 };
+          hintText = `寿司下駄 34×17cm（6貫のシャリ合計・ネタ除外）`;
+        } else if (dishId === 'makizushi') {
+          const baseY = 0.62, sliceH = 2.4, rCore = 1.05;
+          const rOut = Math.sqrt((targetG / dish.density) / (6 * Math.PI * sliceH) + rCore * rCore);
+          volume = 6 * Math.PI * (rOut * rOut - rCore * rCore) * sliceH;
+          actualGrams = Math.round(volume * dish.density);
+          const gap = Math.max(5.4, rOut * 2 + 0.55);
+          const slots = [
+            { x: -gap - 1.2, z: -gap * 0.52 },
+            { x: -1.2,       z: -gap * 0.52 },
+            { x:  gap - 1.2, z: -gap * 0.52 },
+            { x: -gap - 1.2, z:  gap * 0.52 },
+            { x: -1.2,       z:  gap * 0.52 },
+            { x:  gap - 1.2, z:  gap * 0.52 },
+          ];
+          params = { baseY, sliceH, rCore, rOut, slots, riceOffsetX: -1.2, defaultRadius: 43, defaultY: 1.8 };
+          hintText = `太巻き6切れ（外径 ${(rOut * 2).toFixed(1)}cm・中央具材径 ${(rCore * 2).toFixed(1)}cmを除く）`;
+        } else if (dishId === 'paella') {
+          const panR = 10.6, riceR = 10.0, baseY = 0.42;
+          const riceH = targetG / dish.density / (Math.PI * riceR * riceR);
+          volume = Math.PI * riceR * riceR * riceH;
+          actualGrams = Math.round(volume * dish.density);
+          params = { panR, riceR, riceH, baseY, riceOffsetX: 0, defaultRadius: 43, defaultY: 1.6 };
+          hintText = `鉄パエリアパン 内径 ${(riceR * 2).toFixed(0)}cm（薄層サフランライスのみ）`;
+        } else if (dishId === 'soup_curry') {
+          const rPlateRx = 8.4, rPlateRz = 7.4, baseY = 0.52;
+          const riceOffsetX = -6.8, soupOffsetX = 6.2;
+          const scale = solveBinarySearch(s => {
+            const d = getPlateRiceDims(dishId, s);
+            return calcEllipticDomeVolume(d.rx, d.rz, d.h, d.power, d.taper) * dish.density;
+          }, targetG, 0.4, 2.0);
+          const dims = getPlateRiceDims(dishId, scale);
+          volume = calcEllipticDomeVolume(dims.rx, dims.rz, dims.h, dims.power, dims.taper);
+          actualGrams = Math.round(volume * dish.density);
+          params = { rPlateRx, rPlateRz, riceRx: dims.rx, riceRz: dims.rz, riceH: dims.h, riceOffsetX, soupOffsetX, baseY, defaultRadius: 48, defaultY: 2.3 };
+          hintText = `別皿ライス皿 幅 ${(rPlateRx * 2).toFixed(0)}cm（左のターメリックライスのみ）`;
+        } else if (dishId === 'doria') {
+          const dishRx = 9.4, dishRz = 6.6, dishH = 4.4, baseY = 0.55;
+          const riceRx = 8.4, riceRz = 5.6;
+          const riceH = targetG / dish.density / (Math.PI * riceRx * riceRz);
+          volume = Math.PI * riceRx * riceRz * riceH;
+          actualGrams = Math.round(volume * dish.density);
+          params = { dishRx, dishRz, dishH, baseY, riceRx, riceRz, riceH, riceOffsetX: 0, defaultRadius: 40, defaultY: 2.2 };
+          hintText = `グラタン皿 内寸 ${(riceRx * 2).toFixed(1)}×${(riceRz * 2).toFixed(1)}cm（チーズ・ソース除外）`;
         }
 
         return { dish, params, volume, actualGrams, hintText, visualSeed };
@@ -3831,9 +6049,10 @@
 
       function generatePoolForGenre(genre) {
         if (genre === 'rice') return ['white_standard', 'white_small', 'white_donburi', 'white_plate', 'white_cafe'];
-        if (genre === 'western') return ['curry', 'omurice', 'omelette_rice', 'curry', 'omurice'];
-        if (genre === 'donburi') return ['gyudon', 'katsudon', 'gyudon', 'katsudon', 'gyudon'];
-        if (genre === 'asian') return ['chahan', 'bento', 'chahan', 'bento', 'chahan'];
+        if (genre === 'western') return ['curry', 'soup_curry', 'omurice', 'omelette_rice', 'doria', 'paella'];
+        if (genre === 'donburi') return ['gyudon', 'katsudon', 'chahan', 'tenshinhan', 'bibimbap'];
+        if (genre === 'sushi') return ['sushi', 'makizushi', 'onigiri', 'bento', 'sushi'];
+        if (genre === 'takikomi') return ['taimeshi', 'kurigohan', 'ochazuke', 'okayu', 'zosui'];
         return Object.keys(DISH_CATALOG);
       }
 
@@ -3841,23 +6060,15 @@
         if (gameState.mode === 'daily') {
           gameState.dailyDate = getTodayDateStr();
           const rng = mulberry32(getDailySeed(gameState.dailyDate));
-          // デイリーは全ジャンルからバランス良く5問
+          // デイリーは全5カテゴリから1問ずつバランス良く5問選出
           const picked = [
             shuffleWithRng(['white_standard', 'white_small', 'white_donburi', 'white_plate', 'white_cafe'], rng)[0],
-            shuffleWithRng(['curry', 'omurice', 'omelette_rice'], rng)[0],
-            shuffleWithRng(['gyudon', 'katsudon'], rng)[0],
-            shuffleWithRng(['chahan', 'bento'], rng)[0],
-            shuffleWithRng(Object.keys(DISH_CATALOG), rng)[0],
+            shuffleWithRng(['curry', 'soup_curry', 'omurice', 'omelette_rice', 'doria', 'paella'], rng)[0],
+            shuffleWithRng(['gyudon', 'katsudon', 'chahan', 'tenshinhan', 'bibimbap'], rng)[0],
+            shuffleWithRng(['sushi', 'makizushi', 'onigiri', 'bento'], rng)[0],
+            shuffleWithRng(['taimeshi', 'kurigohan', 'ochazuke', 'okayu', 'zosui'], rng)[0],
           ];
-          const unique = [];
-          picked.forEach(id => {
-            if (!unique.includes(id)) unique.push(id);
-          });
-          while (unique.length < TOTAL_QUESTIONS) {
-            const c = shuffleWithRng(Object.keys(DISH_CATALOG), rng).find(id => !unique.includes(id));
-            unique.push(c);
-          }
-          return shuffleWithRng(unique, rng).map(id => createSingleQuestion(id, rng));
+          return shuffleWithRng(picked, rng).map(id => createSingleQuestion(id, rng));
         }
 
         if (gameState.mode === 'survival') {
@@ -3912,10 +6123,28 @@
       }
 
       function getActiveDifficulty() {
-        return gameState.mode === 'daily' ? 'normal' : gameState.difficulty;
+        if (gameState.mode === 'daily') return 'normal';
+        if (gameState.mode === 'practice') return 'normal';
+        return gameState.difficulty;
       }
 
-      // ==================== 値入力同期 ====================
+      // ==================== 値入力同期・クイックプリセット ====================
+      const QUICK_PRESET_LABELS_EASY = { 120: '軽め 120g', 180: '並 180g', 260: '大盛 260g', 350: '特盛 350g' };
+
+      function syncPresetButtons(val, isEasy = getActiveDifficulty() === 'easy') {
+        document.querySelectorAll('.btn-preset').forEach(btn => {
+          const pv = parseInt(btn.dataset.preset, 10);
+          btn.textContent = isEasy ? (QUICK_PRESET_LABELS_EASY[pv] || `${pv}g`) : `${pv}g`;
+          const active = Math.abs(val - pv) <= 5;
+          btn.classList.toggle('border-terracotta', active);
+          btn.classList.toggle('bg-terracotta/10', active);
+          btn.classList.toggle('text-terracotta', active);
+          btn.classList.toggle('border-stone-200', !active);
+          btn.classList.toggle('bg-cream/70', !active);
+          btn.classList.toggle('text-warmGray', !active);
+        });
+      }
+
       function setGuessValue(val, fromSlider = false) {
         const clamped = Math.max(50, Math.min(500, Math.round(val)));
         const slider = document.getElementById('guess-slider');
@@ -3924,6 +6153,81 @@
         num.value = clamped;
         const pct = ((clamped - 50) / 450) * 100;
         slider.style.setProperty('--fill-pct', `${pct}%`);
+        syncPresetButtons(clamped);
+      }
+
+      function renderProgressDots() {
+        const box = document.getElementById('hdr-progress-dots');
+        if (!box) return;
+        const show = gameState.mode === 'normal' || gameState.mode === 'daily';
+        box.classList.toggle('sm:flex', show);
+        box.classList.toggle('hidden', true);
+        if (!show) return;
+        box.innerHTML = '';
+        for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+          const dot = document.createElement('span');
+          const hist = gameState.history[i];
+          if (hist) {
+            const ad = Math.abs(hist.diff);
+            const col = ad <= 5 ? 'bg-emerald-500' : (ad <= 15 ? 'bg-green-500' : (ad <= 30 ? 'bg-amber-400' : (ad <= 55 ? 'bg-orange-500' : 'bg-rose-500')));
+            dot.className = `w-2 h-2 rounded-full ${col} transition-all`;
+            dot.title = `Q${i + 1}: 誤差 ${hist.diff >= 0 ? '+' : ''}${hist.diff}g`;
+          } else if (i === gameState.currentIndex) {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-indigoJp ring-2 ring-indigoJp/30 transition-all';
+          } else {
+            dot.className = 'w-2 h-2 rounded-full bg-stone-200 transition-all';
+          }
+          box.appendChild(dot);
+        }
+      }
+
+      let calloutTimer = null;
+      function showRevealCallout(absDiff, diff) {
+        const el = document.getElementById('reveal-callout');
+        if (!el) return;
+        const sign = diff > 0 ? `+${diff}g` : (diff < 0 ? `${diff}g` : '±0g');
+        let text = `📏 誤差 ${sign}`;
+        let cls = 'bg-sumi/88 text-white';
+        if (absDiff === 0) {
+          text = '🎯 神ピタリ！ ±0g (+1000pt)';
+          cls = 'bg-amber-500 text-amber-950 ring-2 ring-white/80';
+        } else if (absDiff <= 5) {
+          text = `✨ ピタリ満点！ ${sign} (+1000pt)`;
+          cls = 'bg-emerald-600 text-white ring-2 ring-white/70';
+        } else if (absDiff <= 20) {
+          text = `👏 おしい！ ${sign}`;
+          cls = 'bg-indigoJp/92 text-white';
+        }
+        el.className = `absolute top-14 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full backdrop-blur font-black text-xs sm:text-sm shadow-lg pointer-events-none whitespace-nowrap ${cls}`;
+        el.textContent = text;
+        el.classList.remove('hidden', 'animate-callout');
+        void el.offsetWidth;
+        el.classList.add('animate-callout');
+        if (calloutTimer) clearTimeout(calloutTimer);
+        calloutTimer = setTimeout(() => el.classList.add('hidden'), 2450);
+      }
+
+      function launchConfetti(count = 24) {
+        if (REDUCED_MOTION || perfState.eco) return;
+        const colors = ['#C95633', '#D49A2A', '#233B59', '#10B981', '#F59E0B'];
+        const ox = window.innerWidth * 0.5;
+        const oy = window.innerHeight * 0.34;
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'confetti-piece';
+          const angle = (Math.random() * Math.PI * 2);
+          const dist = 70 + Math.random() * 170;
+          const cx = Math.cos(angle) * dist;
+          const cy = Math.sin(angle) * dist + 70;
+          p.style.left = `${ox}px`;
+          p.style.top = `${oy}px`;
+          p.style.backgroundColor = colors[i % colors.length];
+          p.style.setProperty('--cx', `${cx.toFixed(0)}px`);
+          p.style.setProperty('--cy', `${cy.toFixed(0)}px`);
+          p.style.setProperty('--cr', `${Math.round((Math.random() - 0.5) * 720)}deg`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 1000);
+        }
       }
 
       // ==================== 問題ロード & 回答 ====================
@@ -3932,12 +6236,21 @@
         const effDiff = getActiveDifficulty();
         const isHard = effDiff === 'hard';
         const isEasy = effDiff === 'easy';
+        const isPractice = gameState.mode === 'practice';
 
         gameState.phase = 'guess';
         gameState.xrayOn = false;
         gameState.ghostOn = true;
 
-        if (gameState.mode === 'survival') {
+        if (isPractice) {
+          document.getElementById('hdr-question').textContent = '練習';
+          document.getElementById('hdr-mode-chip').textContent = `回数 ${index + 1}`;
+          document.getElementById('hdr-mode-chip').classList.remove('hidden');
+          document.getElementById('hdr-score-label').textContent = '自己ベスト';
+          const best = loadStats().dishBest[q.dish.id];
+          document.getElementById('hdr-score').textContent = best !== undefined ? `±${best}` : '—';
+          document.getElementById('hdr-score-unit').textContent = best !== undefined ? 'g' : '';
+        } else if (gameState.mode === 'survival') {
           document.getElementById('hdr-question').textContent = `Q${index + 1}`;
           document.getElementById('hdr-mode-chip').textContent = `🔥 連続 ${gameState.survivalStreak}`;
           document.getElementById('hdr-mode-chip').classList.remove('hidden');
@@ -3952,21 +6265,25 @@
           document.getElementById('hdr-score').textContent = gameState.totalScore;
           document.getElementById('hdr-score-unit').textContent = 'pt';
         }
+        renderProgressDots();
 
         document.getElementById('hdr-dish-name').textContent = q.dish.name;
         document.getElementById('rice-type-note').textContent = q.dish.riceLabel;
 
         document.getElementById('panel-input').classList.remove('hidden');
         document.getElementById('panel-answer').classList.add('hidden');
+        document.getElementById('btn-practice-pick').classList.add('hidden');
+        document.getElementById('reveal-callout').classList.add('hidden');
         document.getElementById('ghost-legend').classList.add('hidden');
         document.getElementById('ghost-legend').classList.remove('flex');
         document.getElementById('survival-banner').classList.add('hidden');
 
         setGuessValue(200);
+        syncPresetButtons(200, isEasy);
 
         // 初級ヒント & 盛り目安
         const hintBox = document.getElementById('hint-box');
-        if (isEasy) {
+        if (isEasy || isPractice) {
           document.getElementById('hint-text').textContent = q.hintText;
           hintBox.classList.remove('hidden');
         } else {
@@ -3995,9 +6312,11 @@
         const lockBadge = document.getElementById('badge-top-lock');
         lockBadge.classList.toggle('hidden', !isHard);
         lockBadge.classList.toggle('flex', isHard);
-        document.getElementById('canvas-guide').textContent = isHard
+        const guide = document.getElementById('canvas-guide');
+        guide.textContent = isHard
           ? '真上アングル固定（左右回転・ズームのみ可）'
-          : 'ドラッグで回転 ／ ピンチ・ホイールでズーム';
+          : 'ドラッグで回転 ／ ダブルタップで視点リセット';
+        guide.classList.toggle('opacity-0', !isHard && hasUserRotated);
 
         applyCameraPreset(isHard ? 'top' : 'iso', true);
       }
@@ -4044,10 +6363,31 @@
         });
 
         SoundFX.submit();
+        triggerHaptic(absDiff <= 5 ? [14, 38, 22] : 10);
         setTimeout(() => SoundFX.reveal(absDiff), 120);
 
-        // サバイバル判定
-        if (gameState.mode === 'survival') {
+        // 料理ごとの自己ベスト誤差を保存（図鑑用）
+        const dishStats = loadStats();
+        const prevDishBest = dishStats.dishBest[q.dish.id];
+        if (prevDishBest === undefined || absDiff < prevDishBest) {
+          dishStats.dishBest[q.dish.id] = absDiff;
+          saveStats(dishStats);
+        }
+        renderProgressDots();
+        showRevealCallout(absDiff, diff);
+        if (absDiff <= 5) launchConfetti(26);
+
+        // サバイバル／練習／通常モード別のボタン・バナー制御
+        const practicePickBtn = document.getElementById('btn-practice-pick');
+        if (gameState.mode === 'practice') {
+          document.getElementById('hdr-score').textContent = `±${dishStats.dishBest[q.dish.id]}`;
+          document.getElementById('hdr-score-unit').textContent = 'g';
+          document.getElementById('ans-score-caption').textContent = '参考スコア';
+          document.getElementById('ans-score-sub').textContent = '/ 1000 pt';
+          document.getElementById('btn-next').textContent = 'もう1問この料理で練習 ↻';
+          practicePickBtn.classList.remove('hidden');
+        } else if (gameState.mode === 'survival') {
+          practicePickBtn.classList.add('hidden');
           const banner = document.getElementById('survival-banner');
           if (absDiff <= SURVIVAL_LIMIT_G) {
             gameState.survivalStreak++;
@@ -4066,6 +6406,7 @@
           document.getElementById('ans-score-caption').textContent = '参考スコア';
           document.getElementById('ans-score-sub').textContent = '許容 ±30g';
         } else {
+          practicePickBtn.classList.add('hidden');
           document.getElementById('hdr-score').textContent = gameState.totalScore;
           document.getElementById('ans-score-caption').textContent = '獲得スコア';
           document.getElementById('ans-score-sub').textContent = '/ 1000 pt';
@@ -4077,6 +6418,15 @@
         document.getElementById('panel-answer').classList.remove('hidden');
         document.getElementById('badge-top-lock').classList.add('hidden');
         document.getElementById('badge-top-lock').classList.remove('flex');
+
+        // 上級でも答え合わせ時は比較物（箸・スプーン）を表示してサイズ感を振り返れるようにする
+        if (getActiveDifficulty() === 'hard') {
+          setUtensilVisible(true);
+          document.getElementById('utensil-badge-text').textContent = UTENSIL_LABELS[q.dish.utensil];
+          const uBadge = document.getElementById('utensil-badge');
+          uBadge.classList.remove('hidden');
+          uBadge.classList.add('flex');
+        }
 
         document.getElementById('ans-actual').textContent = q.actualGrams;
         animateNumber(document.getElementById('ans-score'), 0, score, 420);
@@ -4100,13 +6450,27 @@
           diffBadge.className = 'inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-stone-200 text-stone-700';
         }
 
-        // 比較メーター更新（50〜500gスケール）
-        const aPct = Math.max(0, Math.min(100, ((q.actualGrams - 50) / 450) * 100));
-        const gPct = Math.max(0, Math.min(100, ((guess - 50) / 450) * 100));
+        // 比較メーター更新（50〜500gスケール＋満点±5g／サバイバル±30gゾーン帯）
+        const toPct = g => Math.max(0, Math.min(100, ((g - 50) / 450) * 100));
+        const aPct = toPct(q.actualGrams);
+        const gPct = toPct(guess);
         document.getElementById('meter-summary').textContent = `予想 ${guess}g ／ 正解 ${q.actualGrams}g`;
         document.getElementById('meter-actual-bar').style.width = `${aPct}%`;
         document.getElementById('meter-actual-pin').style.left = `${aPct}%`;
         document.getElementById('meter-guess-pin').style.left = `${gPct}%`;
+        const pLeft = toPct(q.actualGrams - 5), pRight = toPct(q.actualGrams + 5);
+        const pZone = document.getElementById('meter-perfect-zone');
+        pZone.style.left = `${pLeft}%`;
+        pZone.style.width = `${Math.max(1.5, pRight - pLeft)}%`;
+        const sZone = document.getElementById('meter-safe-zone');
+        if (gameState.mode === 'survival') {
+          const sLeft = toPct(q.actualGrams - SURVIVAL_LIMIT_G), sRight = toPct(q.actualGrams + SURVIVAL_LIMIT_G);
+          sZone.style.left = `${sLeft}%`;
+          sZone.style.width = `${Math.max(2, sRight - sLeft)}%`;
+          sZone.classList.remove('hidden');
+        } else {
+          sZone.classList.add('hidden');
+        }
 
         // 透視ON + 予想ゴースト + 寸法線
         camState.topLocked = false;
@@ -4119,7 +6483,9 @@
         updateXrayUI();
         updateGhostUI(absDiff <= 5, guess, diff);
 
-        document.getElementById('canvas-guide').textContent = '透視中：ドラッグで中のご飯の正体と予想の差を確認！';
+        const guide = document.getElementById('canvas-guide');
+        guide.textContent = '透視中：ドラッグで中のご飯の正体と予想の差を確認！';
+        guide.classList.remove('opacity-0');
         updateCamPresetUI('side');
         animateCameraTo(0.22, 1.30, getEffectiveRadius(q.params.defaultRadius) * 0.94, q.params.defaultY, 680);
       }
@@ -4261,6 +6627,16 @@
         document.getElementById('res-rank-title').textContent = rank.title;
         document.getElementById('res-emoji-strip').textContent = gameState.history.map(h => getAccuracyEmoji(Math.abs(h.diff))).join(' ');
         document.getElementById('res-tendency').textContent = buildTendencyText(gameState.history);
+
+        // サマリー統計（平均誤差・最高精度・ピタリ数）
+        const absList = gameState.history.map(h => Math.abs(h.diff));
+        const avgAbs = absList.length ? Math.round(absList.reduce((a, b) => a + b, 0) / absList.length) : 0;
+        const bestAbs = absList.length ? Math.min(...absList) : 0;
+        const perfectCnt = absList.filter(v => v <= 5).length;
+        document.getElementById('res-stat-avg').textContent = `±${avgAbs}g`;
+        document.getElementById('res-stat-best').textContent = `±${bestAbs}g`;
+        document.getElementById('res-stat-perfect').textContent = `${perfectCnt}回`;
+        if (isNew) launchConfetti(32);
 
         // 誤差分布チャート（±80gスケール）
         const chart = document.getElementById('res-bias-chart');
@@ -4515,10 +6891,132 @@
         toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2300);
       }
 
+      // ==================== 軽量モードUI同期 & 25種メニュー図鑑モーダル ====================
+      function syncEcoUI() {
+        document.querySelectorAll('.btn-eco').forEach(btn => {
+          btn.setAttribute('aria-pressed', perfState.eco ? 'true' : 'false');
+          btn.classList.toggle('bg-emerald-100', perfState.eco);
+          btn.classList.toggle('text-emerald-800', perfState.eco);
+          btn.classList.toggle('bg-stone-100', !perfState.eco && btn.id === 'btn-eco-title');
+          btn.classList.toggle('text-warmGray', !perfState.eco);
+          const lbl = btn.querySelector('.eco-label');
+          if (lbl) lbl.textContent = perfState.eco ? '軽量ON' : '軽量';
+        });
+      }
+
+      const CATALOG_GROUPS = [
+        { key: 'rice',     title: '🍚 白ごはん（器の錯覚 5種）', ids: ['white_standard', 'white_small', 'white_donburi', 'white_plate', 'white_cafe'] },
+        { key: 'western',  title: '🍛 洋食・カレー（6種）',       ids: ['curry', 'soup_curry', 'omurice', 'omelette_rice', 'doria', 'paella'] },
+        { key: 'donburi',  title: '🥢 丼・中華・韓国（5種）',     ids: ['gyudon', 'katsudon', 'chahan', 'tenshinhan', 'bibimbap'] },
+        { key: 'sushi',    title: '🍣 寿司・おにぎり・弁当（4種）', ids: ['sushi', 'makizushi', 'onigiri', 'bento'] },
+        { key: 'takikomi', title: '🍲 炊き込み・汁系（5種）',     ids: ['taimeshi', 'kurigohan', 'ochazuke', 'okayu', 'zosui'] },
+      ];
+
+      function renderCatalogDishes() {
+        const container = document.getElementById('catalog-panel-dishes');
+        if (!container) return;
+        const stats = loadStats();
+        const bestMap = stats.dishBest || {};
+        const playedCount = Object.keys(bestMap).filter(id => DISH_CATALOG[id]).length;
+        const totalCount = Object.keys(DISH_CATALOG).length;
+        document.getElementById('catalog-summary-sub').textContent = `記録済み ${playedCount} / ${totalCount} 種・気になる料理を1品から練習できます`;
+
+        container.innerHTML = '';
+        CATALOG_GROUPS.forEach(grp => {
+          const sec = document.createElement('section');
+          const h3 = document.createElement('h3');
+          h3.className = 'text-xs font-black text-indigoJp mb-1.5 mt-1';
+          h3.textContent = grp.title;
+          sec.appendChild(h3);
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+          grp.ids.forEach(id => {
+            const d = DISH_CATALOG[id];
+            if (!d) return;
+            const best = bestMap[id];
+            let badgeHtml = '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-400">未挑戦</span>';
+            if (best !== undefined) {
+              const bCls = best <= 5 ? 'bg-emerald-100 text-emerald-700' : (best <= 20 ? 'bg-amber-100 text-amber-800' : 'bg-stone-200 text-stone-700');
+              badgeHtml = `<span class="text-[9.5px] font-num font-bold px-1.5 py-0.5 rounded ${bCls}">ベスト ±${best}g${best <= 5 ? ' 🎯' : ''}</span>`;
+            }
+            const card = document.createElement('div');
+            card.className = 'rounded-xl border border-stone-200/90 bg-stone-50/60 p-2.5 flex items-center justify-between gap-2';
+            card.innerHTML = `
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-sumi truncate">${d.name}</div>
+                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                  <span class="text-[9.5px] font-num font-bold px-1.5 py-0.5 rounded bg-white border border-stone-200 text-warmGray">${d.density.toFixed(2)} g/cm³</span>
+                  ${badgeHtml}
+                </div>
+              </div>
+              <button type="button" data-practice-id="${d.id}" class="btn-practice-dish shrink-0 px-2.5 py-1.5 rounded-lg bg-indigoJp hover:bg-indigoDark active:scale-95 text-white font-bold text-[10px] transition-all">練習</button>
+            `;
+            grid.appendChild(card);
+          });
+          sec.appendChild(grid);
+          container.appendChild(sec);
+        });
+      }
+
+      function switchCatalogTab(tabName) {
+        document.querySelectorAll('.catalog-tab').forEach(btn => {
+          const act = btn.dataset.ctab === tabName;
+          btn.setAttribute('aria-selected', act ? 'true' : 'false');
+          btn.classList.toggle('bg-white', act);
+          btn.classList.toggle('text-indigoJp', act);
+          btn.classList.toggle('shadow-sm', act);
+          btn.classList.toggle('text-warmGray', !act);
+        });
+        document.getElementById('catalog-panel-dishes').classList.toggle('hidden', tabName !== 'dishes');
+        document.getElementById('catalog-panel-rules').classList.toggle('hidden', tabName !== 'rules');
+      }
+
+      function openCatalogDialog(tabName = 'dishes') {
+        renderCatalogDishes();
+        switchCatalogTab(tabName);
+        const dlg = document.getElementById('dialog-catalog');
+        if (dlg && typeof dlg.showModal === 'function') {
+          if (!dlg.open) dlg.showModal();
+        }
+        SoundFX.step();
+      }
+
+      function startPracticeDish(dishId) {
+        const dlg = document.getElementById('dialog-catalog');
+        if (dlg && dlg.open) dlg.close();
+        SoundFX.ensureCtx();
+        SoundFX.step();
+
+        if (gameState.mode !== 'practice') {
+          gameState.lastRealMode = gameState.mode;
+        }
+        gameState.mode = 'practice';
+        gameState.practiceDishId = dishId;
+        gameState.questions = [createSingleQuestion(dishId, Math.random)];
+        gameState.currentIndex = 0;
+        gameState.totalScore = 0;
+        gameState.history = [];
+        gameState.survivalFailed = false;
+        gameState.survivalStreak = 0;
+
+        document.getElementById('screen-title').classList.add('hidden');
+        document.getElementById('screen-result').classList.add('hidden');
+        document.getElementById('screen-play').classList.remove('hidden');
+
+        requestAnimationFrame(() => {
+          onWindowResize();
+          loadQuestion(0);
+        });
+      }
+
       // ==================== タイトルUI同期 ====================
       function syncTitleUI() {
         const stats = loadStats();
         const today = getTodayDateStr();
+        const playedCnt = Object.keys(stats.dishBest || {}).filter(id => DISH_CATALOG[id]).length;
+        const catLbl = document.getElementById('catalog-progress-label');
+        if (catLbl) catLbl.textContent = playedCnt > 0 ? `図鑑 ${playedCnt}/25・練習` : '全25種図鑑・練習';
 
         document.querySelectorAll('.mode-tab').forEach(tab => {
           const active = tab.dataset.mode === gameState.mode;
@@ -4569,36 +7067,78 @@
           btn.addEventListener('click', () => SoundFX.toggleMute());
         });
 
+        // 軽量・省電力モード切替
+        document.querySelectorAll('.btn-eco').forEach(btn => {
+          btn.addEventListener('click', () => {
+            perfState.eco = !perfState.eco;
+            savePrefs({ eco: perfState.eco });
+            syncEcoUI();
+            applyPerformanceSettings();
+            SoundFX.step();
+            showToast(perfState.eco ? '⚡ 軽量モード ON（省電力・高速動作）' : '標準画質モードに戻しました');
+          });
+        });
+
+        // メニュー図鑑・採点ルール モーダル
+        document.getElementById('btn-open-catalog').addEventListener('click', () => openCatalogDialog('dishes'));
+        document.getElementById('btn-open-catalog-2').addEventListener('click', () => openCatalogDialog('dishes'));
+        document.getElementById('btn-open-rules').addEventListener('click', () => openCatalogDialog('rules'));
+        document.getElementById('btn-practice-pick').addEventListener('click', () => openCatalogDialog('dishes'));
+        const catalogDlg = document.getElementById('dialog-catalog');
+        document.getElementById('btn-close-catalog').addEventListener('click', () => catalogDlg.close());
+        // 背景クリックでライトディスミス
+        catalogDlg.addEventListener('click', e => {
+          if (e.target === catalogDlg) catalogDlg.close();
+        });
+        document.querySelectorAll('.catalog-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            switchCatalogTab(tab.dataset.ctab);
+            SoundFX.tick();
+          });
+        });
+        document.getElementById('catalog-panel-dishes').addEventListener('click', e => {
+          const btn = e.target.closest('.btn-practice-dish');
+          if (!btn) return;
+          startPracticeDish(btn.dataset.practiceId);
+        });
+
         // モードタブ
         document.querySelectorAll('.mode-tab').forEach(tab => {
           tab.addEventListener('click', () => {
             gameState.mode = tab.dataset.mode;
+            gameState.lastRealMode = gameState.mode;
             if (gameState.mode === 'survival' && gameState.difficulty === 'easy') {
               gameState.difficulty = 'normal';
               syncDiffButtons();
             }
+            savePrefs({ mode: gameState.mode, difficulty: gameState.difficulty });
             SoundFX.step();
             syncTitleUI();
           });
         });
 
+        function syncGenreButtons() {
+          document.querySelectorAll('.genre-btn').forEach(b => {
+            const active = b.dataset.genre === gameState.genre;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.classList.toggle('border-terracotta', active);
+            b.classList.toggle('bg-terracotta/5', active);
+            b.classList.toggle('border-stone-200', !active);
+            b.classList.toggle('bg-white', !active);
+            const titleEl = b.querySelector('div > div') || b.firstElementChild;
+            if (titleEl) {
+              titleEl.classList.toggle('text-terracotta', active);
+              titleEl.classList.toggle('text-sumi', !active);
+            }
+          });
+        }
+
         // ジャンル
         document.querySelectorAll('.genre-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             gameState.genre = btn.dataset.genre;
-            document.querySelectorAll('.genre-btn').forEach(b => {
-              const active = b.dataset.genre === gameState.genre;
-              b.setAttribute('aria-pressed', active ? 'true' : 'false');
-              b.classList.toggle('border-terracotta', active);
-              b.classList.toggle('bg-terracotta/5', active);
-              b.classList.toggle('border-stone-200', !active);
-              b.classList.toggle('bg-white', !active);
-              const titleEl = b.querySelector('div > div') || b.firstElementChild;
-              if (titleEl) {
-                titleEl.classList.toggle('text-terracotta', active);
-                titleEl.classList.toggle('text-sumi', !active);
-              }
-            });
+            syncGenreButtons();
+            savePrefs({ genre: gameState.genre });
             SoundFX.step();
           });
         });
@@ -4626,14 +7166,23 @@
           btn.addEventListener('click', () => {
             gameState.difficulty = btn.dataset.diff;
             syncDiffButtons();
+            savePrefs({ difficulty: gameState.difficulty });
             SoundFX.step();
             syncTitleUI();
           });
         });
 
+        // 復元されたジャンル・難易度ボタンの初期表示同期
+        syncGenreButtons();
+        syncDiffButtons();
+        syncEcoUI();
+
         document.getElementById('btn-start').addEventListener('click', startGame);
 
         const backToTitle = () => {
+          if (gameState.mode === 'practice') {
+            gameState.mode = gameState.lastRealMode || 'normal';
+          }
           gameState.phase = 'title';
           document.getElementById('screen-play').classList.add('hidden');
           document.getElementById('screen-result').classList.add('hidden');
@@ -4644,6 +7193,15 @@
         document.getElementById('btn-back-title').addEventListener('click', backToTitle);
         document.getElementById('btn-result-title').addEventListener('click', backToTitle);
 
+        // 1タップ目安プリセット
+        document.querySelectorAll('.btn-preset').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setGuessValue(parseInt(btn.dataset.preset, 10));
+            SoundFX.step();
+            triggerHaptic(6);
+          });
+        });
+
         // スライダーと直接入力同期
         const slider = document.getElementById('guess-slider');
         const numInput = document.getElementById('guess-number');
@@ -4651,12 +7209,16 @@
           setGuessValue(parseInt(slider.value, 10), true);
           SoundFX.tick();
         });
+        numInput.addEventListener('focus', () => {
+          setTimeout(() => numInput.select(), 0);
+        });
         numInput.addEventListener('input', () => {
           const v = parseInt(numInput.value, 10);
           if (Number.isFinite(v)) {
             const c = Math.max(50, Math.min(500, v));
             slider.value = Math.round(c / 5) * 5;
             slider.style.setProperty('--fill-pct', `${((c - 50) / 450) * 100}%`);
+            syncPresetButtons(c);
           }
         });
         numInput.addEventListener('blur', () => {
@@ -4670,7 +7232,7 @@
           }
         });
 
-        // 微調整ボタン（長押しリピート対応）
+        // 微調整ボタン（長押しリピート＋触覚フィードバック対応）
         document.querySelectorAll('.btn-step').forEach(btn => {
           const delta = parseInt(btn.dataset.delta, 10);
           let holdTimer = null, repeatTimer = null;
@@ -4678,6 +7240,7 @@
             const cur = parseInt(numInput.value, 10) || 200;
             setGuessValue(cur + delta);
             SoundFX.tick();
+            triggerHaptic(5);
           };
           const stop = () => {
             if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
@@ -4729,6 +7292,7 @@
           const last = gameState.history[gameState.history.length - 1];
           gameState.ghostOn = !gameState.ghostOn;
           guessGhostGroup.visible = gameState.ghostOn;
+          markSceneDirty();
           updateGhostUI(false, last ? last.guess : 0, last ? last.diff : 0);
           SoundFX.step();
         });
@@ -4743,6 +7307,7 @@
 
         // キーボードショートカット
         document.addEventListener('keydown', e => {
+          if (catalogDlg && catalogDlg.open) return;
           if (gameState.phase === 'title' || gameState.phase === 'result') return;
           if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.id === 'guess-number') {
             return;
@@ -4783,6 +7348,12 @@
       }
 
       function nextStep() {
+        if (gameState.mode === 'practice') {
+          gameState.questions.push(createSingleQuestion(gameState.practiceDishId, Math.random));
+          gameState.currentIndex++;
+          loadQuestion(gameState.currentIndex);
+          return;
+        }
         if (gameState.mode === 'survival') {
           if (gameState.survivalFailed) {
             showResultScreen();
@@ -4805,6 +7376,9 @@
         SoundFX.ensureCtx();
         SoundFX.step();
 
+        if (gameState.mode === 'practice') {
+          gameState.mode = gameState.lastRealMode || 'normal';
+        }
         gameState.questions = generateQuestionsForMode();
         gameState.currentIndex = 0;
         gameState.totalScore = 0;
@@ -4823,8 +7397,17 @@
         });
       }
 
-      // 初期化
+      // 初期化（保存済み設定の復元 → 軽量3D初期化）
       window.addEventListener('DOMContentLoaded', () => {
+        const prefs = loadPrefs();
+        if (typeof prefs.eco === 'boolean') perfState.eco = prefs.eco;
+        if (prefs.mode && ['normal', 'daily', 'survival'].includes(prefs.mode)) {
+          gameState.mode = prefs.mode;
+          gameState.lastRealMode = prefs.mode;
+        }
+        if (prefs.genre && GENRE_LABELS[prefs.genre]) gameState.genre = prefs.genre;
+        if (prefs.difficulty && DIFF_LABELS[prefs.difficulty]) gameState.difficulty = prefs.difficulty;
+
         SoundFX.init();
         initThree();
         setupUIEvents();
